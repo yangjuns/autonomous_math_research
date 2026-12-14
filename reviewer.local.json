@@ -1,0 +1,7 @@
+{
+  "provider": "local",
+  "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+  "port": 18091,
+  "max_tokens": 320,
+  "timeout": 100
+}

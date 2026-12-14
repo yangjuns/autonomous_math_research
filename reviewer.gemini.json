@@ -1,0 +1,11 @@
+{
+  "provider": "gemini",
+  "model": "gemini-4-carbon",
+  "max_tokens": 2048,
+  "timeout": 180,
+  "input_limit": 1048576,
+  "output_limit": 32768,
+  "input_nusd": 4000,
+  "output_nusd": 20000,
+  "cached_nusd": 200
+}
