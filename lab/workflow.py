@@ -11,7 +11,7 @@ from .store import digest, encode
 
 
 def design():
-    return (ROOT.parent / "DESIGN.md").read_text()
+    return (ROOT.parent / "docs" / "DESIGN.md").read_text()
 
 
 def architecture():

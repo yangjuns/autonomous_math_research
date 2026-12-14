@@ -71,17 +71,17 @@ After an approved change is deployed, the evaluator compares the results with th
 
 ## 2. Lessons from the empirical lab
 
-I inspected the two projects in the local `../research_lab/data/research_lab.db` snapshot read-only, along with their notes, drafts, and [orchestration code](../research_lab/app/agents/orchestrator.py). These observations describe this snapshot only. The event IDs below refer to `events_log.id`.
+I inspected the two projects in the local `../research_lab/data/research_lab.db` snapshot read-only, along with their notes, drafts, and [orchestration code](../../research_lab/app/agents/orchestrator.py). These observations describe this snapshot only. The event IDs below refer to `events_log.id`.
 
 | Observation | Design consequence |
 |---|---|
 | Both projects have checkpoints and end paused at a model-turn limit. Events 509, 773 and 781 record three such interruptions. | A turn limit ends a work session. Save the remaining obligation and automatically schedule a smaller continuation. |
 | The 149 entries in `api_usage` record about $18.98 in API costs, including seven estimated entries. Experiment execution accounts for about $7.58, or 40%. | Measure whole attempts through verification, including retries. Use the new lab's own records to learn which steps warrant expensive calls. The old cost split is only a baseline for comparison. |
 | Events 151, 228, 268, 544 and 549 record pauses following server restarts. | Recover expired jobs on startup. Remember explicit user pauses separately so recovery respects them. |
-| Event 433 recorded completion. Events 437 and 439 later report missing decision or analysis evidence. A [draft](../research_lab/workspaces/res_0324f42b0e/paper/paper.md) exists, while the [publication note](../research_lab/workspaces/res_0324f42b0e/notes/10_publish_iter2.md) records no Markdown output. | A draft, a completed job, and a verified result need distinct records. Check the evidence before marking a result ready and regenerate missing reports from those records. |
-| The [third experiment plan](../research_lab/workspaces/res_0324f42b0e/notes/06_design_experiments_iter3.md) preserves earlier iterations under separate paths. | Keep versioned artifacts and cost tracking. Extend versioning to the actual theorem, assumptions and proof dependencies. |
+| Event 433 recorded completion. Events 437 and 439 later report missing decision or analysis evidence. A [draft](../../research_lab/workspaces/res_0324f42b0e/paper/paper.md) exists, while the [publication note](../../research_lab/workspaces/res_0324f42b0e/notes/10_publish_iter2.md) records no Markdown output. | A draft, a completed job, and a verified result need distinct records. Check the evidence before marking a result ready and regenerate missing reports from those records. |
+| The [third experiment plan](../../research_lab/workspaces/res_0324f42b0e/notes/06_design_experiments_iter3.md) preserves earlier iterations under separate paths. | Keep versioned artifacts and cost tracking. Extend versioning to the actual theorem, assumptions and proof dependencies. |
 
-The [old cycle](../research_lab/README.md) tests hypotheses across experiments and asks for a conclusive decision before publication. Here, ten thousand passing cases still leave a universal claim open. One valid counterexample can settle it. A failed proof can contain a correct lemma. Store those outcomes separately so any of them can direct tomorrow's work.
+The [old cycle](../../research_lab/README.md) tests hypotheses across experiments and asks for a conclusive decision before publication. Here, ten thousand passing cases still leave a universal claim open. One valid counterexample can settle it. A failed proof can contain a correct lemma. Store those outcomes separately so any of them can direct tomorrow's work.
 
 ## 3. The research loop
 
@@ -451,7 +451,7 @@ At width four the two constant assignments suffice. At width five they still suf
 
 These are evaluator fixtures for the [local discovery loop](#local-discovery-loop). Keep them out of blind trials. Treat the arguments as candidates for independent review and §5 checking. They carry no novelty claim.
 
-**Generate and reduce.** Hold the four clauses of F₁ fixed except for their signs. There are 2²⁰ = 1,048,576 labeled choices. Each of the twelve private variables occurs once, so flipping its sign just exchanges the two answers to its query. Normalize those signs to positive. Generate all 2⁸ = 256 remaining assignments to the shared literal signs and measure b and h using [the local checker](lab/sat.py).
+**Generate and reduce.** Hold the four clauses of F₁ fixed except for their signs. There are 2²⁰ = 1,048,576 labeled choices. Each of the twelve private variables occurs once, so flipping its sign just exchanges the two answers to its query. Normalize those signs to positive. Generate all 2⁸ = 256 remaining assignments to the shared literal signs and measure b and h using [the local checker](../lab/sat.py).
 
 Group clauses by the four sign patterns on x and y. Let M be the largest group size. The fixed cost stays six because the variable sets are unchanged. Querying x and y leaves at most M disjoint triples. Conversely, falsify the shared literals of a largest group and all its private literals. A path querying s shared variables needs at least s + M(3 − s) ≥ M + 2 queries. Thus the proposed formula is h = M + 2.
 
@@ -625,7 +625,7 @@ For local searches, report baseline and actual work, the rules responsible for s
 
 ### Implementation order and acceptance tests
 
-The [implementation plan](IMPLEMENTATION_PLAN.md) tracks the single-slot rollout. The [Step 3.5 stabilization design](STABILIZATION.md) specifies recovery, evidence checks and reliability measurements before the controlled benchmark.
+The [roadmap](ROADMAP.md) tracks the single-slot rollout and [benchmark entry criteria](ROADMAP.md#step-4-entry-criteria). The [stabilization design](#campaign-stabilization) explains recovery and evidence checks.
 
 **Run the smallest research loop first.** Once the durable queue and verifier pass their tests, run one question at a time with one job slot. A proposer, a skeptic and an independent reviewer take turns in fresh contexts. A local exact checker replays witnesses and Lean checks proofs under §5. Use simple fixed caps, a frozen set of sources and no background monitor. For the pilot, run the workflow evaluator on saved records after the trial so it cannot influence the comparison. In the restart trial, force a restart after a candidate witness is saved but before replay.
 
@@ -654,3 +654,82 @@ The [implementation plan](IMPLEMENTATION_PLAN.md) tracks the single-slot rollout
 | 10. Evaluate research value at scale | Repeat the held-out and open-ended comparisons on fresh questions and the selection benchmark on fresh objectives. Run the same workflow with one, two, four and eight job slots. Compare time to first checked result, verified outcomes and realized impact per hour and per dollar, and both verifier error rates. Have an independent reader check the outputs. |
 
 Track false acceptances first, then unresolved review objections, distinct verified outcomes per unit cost, repeated failed attempts, time lost to interruptions, and required human interventions. Count known reconstructions separately from possible discoveries. Any false acceptance in the seeded tests blocks promotion. A productive run can end with a smaller, better-defined unsolved problem and a reliable account of why the previous approach failed.
+
+## Campaign stabilization
+
+Original design · 14 December 2026 · [Implementation checklist](ROADMAP.md#35-autonomous-research-stabilization)
+
+**Goal** — A single approved campaign can recover from a truncated answer, check an objection, revise a claim and survive a controller restart without someone editing prompts, replacing the plan or increasing its budget. A well-supported decision to leave a question open is a legitimate research outcome.
+
+This extends the earlier Step 3.1 restart exercise. It covers foreground SAT and fixed-target Lean campaigns. [RESEARCH.md](RESEARCH.md) describes the current commands. Phases A–D are implemented and tested offline. The [first live cohort](../.lab/phase-e/RESULTS.md) stopped early. The [fresh eight-worker cohort](../.lab/phase-e-eight/RESULTS.md) passed the proposed gates with 105/106 valid turns and 18/20 autonomous completions under conservative scoring. This document authorizes no dispatch, spending or disclosure.
+
+### What failed in the first campaign
+
+The [private report](../.lab/research-01/RESULTS.md) covers one assisted investigation across three plans. Use it for regression tests only. The table contains the baseline even in checkouts without the private logs.
+
+| Observation | Design consequence |
+|---|---|
+| Three of eight calls failed at their configured output limits. The first proposal used 2,048 tokens, then a challenge and second proposal used 4,096 each. | Truncation is likely. The saved errors lack definitive finish reasons. Require explicit evidence before paying for a retry. |
+| A reviewer correctly rejected a flawed argument. The director then cited a ten-variable example with actual b = h = 2. | Keep rejection as a valid research result. Check proposed numerical evidence before a later role relies on it. |
+| Three challenger examples missed a false bound. An independent 13-variable follow-up gave b = 5 and h = 3, refuting 2b ≤ 3h. | The eight-variable interface excluded that witness. Add bounded local search and disclose its coverage. Smaller witnesses may exist. |
+| Eight calls cost $0.297768. Another full reservation of $4.718592 would have exceeded $5 by $0.016360. | Show affordability before launch and at each turn. The recorded final stop was a failed response. The reservation constrained further recovery. |
+
+The historical restart reproduced a stopped campaign. The [offline restart test](../tests/test_research.py) already covers interruption before replay. Neither demonstrates that a live research team can complete a repair across that interruption.
+
+### 1. Separate a research turn from a provider attempt
+
+The original [research controller](../lab/research.py) derived the operation ID, call limit and next role from the step sequence. Adding failed retries to that sequence would corrupt round counts and positional lookups for proposals and reviews.
+
+The v2 plan keeps three distinct units. [Request handling](../lab/research_calls.py) owns attempt identity and recovery. [SAT evidence handling](../lab/research_sat.py) owns candidate order and checkpoints.
+
+| Unit | Identity and persistence |
+|---|---|
+| Turn | One requested role decision. Key by plan digest and local turn number. Commit one final record in `research_steps`, including a terminal failure if retries are exhausted. Only valid answers advance the workflow. |
+| Attempt | One reserved provider operation. Derive its ID from version, plan digest, turn and attempt number. Use the existing `model_calls` ledger and history. Link retries to the previous operation. |
+| Round | One validated proposal or repair and its subsequent work. A second attempt at a proposal stays in the same round. |
+
+Persist attempt identity alongside the reservation in the same transaction. Enforce unique operation IDs and unique (plan, turn, attempt) tuples. Store role, request digest, token allowance and parent. Link the settled result, sanitized failure code, finish reason when known, usage, cost and recovery decision. Preserve the existing rule against logging raw provider error bodies, credentials or partial answers. Failed transport attempts never enter mathematical prompts.
+
+Count all reserved attempts toward `max_calls`, including unknown outcomes. Count inherited successful turns toward round state only. Keep prior charges in the shared ledger. Compute remaining logical turns using the existing round ceiling and prefix. Allow at most that many first attempts plus the explicitly approved retry allowance. Default to zero retries. Expose separate counts in `research-status` and the private note. Make `--one` stop after at most one new dispatch even when a retry is eligible.
+
+Keep historical plans and evidence readable. Never reinterpret old operation IDs or silently upgrade an approval. For `--continue-from`, inherit only validated turns with compatible objective, checker and evidence rules. A replacement plan always counts as an intervention.
+
+### 2. Decide recovery from durable evidence
+
+On startup, reconstruct the pending turn from the ledger before considering a new dispatch. Check pause, plan identity, slot, limits and claim versions at the existing boundaries. Keep the controller lock. Never hold a database transaction open across a hosted call or expensive search.
+
+| Observed state, in precedence order | Controller action |
+|---|---|
+| Turn already committed | Read its next role or terminal outcome. Do not reapply effects. |
+| Reservation without a result, uncertain cost, expired lease or ceiling breach | Block automatic retry. Retain unresolved charges for reconciliation. A billing receipt alone cannot reconstruct a missing answer. |
+| Settled valid answer, turn missing | Reuse the exact saved payload and result. Resume validation and local checks without another call. |
+| Settled, known cost, explicit provider `length` finish, eligible role and retry remaining | Record the failed attempt. Request a fresh complete answer for the same turn under the next approved limit. |
+| Timeout, HTTP failure, malformed JSON, schema violation, unknown finish reason or exhausted retries | Record a distinct failure and stop. No verdict or implicit continuation. |
+| Valid reviewer rejection, counterexample or rejected Lean term | Follow the existing mathematical decision path. A disputed formal translation still stops for human review. |
+
+For example, a round-two repair truncates on attempt 1. If its cost is settled and the plan permits another call, attempt 2 can complete that repair. The audit should show two charged operations, one repair turn, one new claim and a single transition to challenge. A crash after the second settlement must leave those counts unchanged.
+
+For each fresh dispatch enforce the plan and root limits again. A pause or budget refusal records the blocking reason without consuming an attempt. A retry must have its own operation ID. After a crash between recording retry eligibility and reservation, derive the same next ID. If it already exists, inspect it before doing anything else. A successful recovery commits the turn, evidence links and claim transition once. Local computation may repeat after interruption. Reuse completed proof receipts by identity and test crashes around the separate formal proof write.
+
+**First calibration profile** — Try 4,096 output tokens for the director, challenger and reviewer, and 8,192 for proposal and repair. Permit one doubling per truncated turn, with at most two extra calls per campaign. Reject schedules exceeding the configured output ceiling. Pin the schedule, reasoning settings, prompt versions, timeouts, retry policy and total call limit in the inspected digest. Keep the same role, model, objective and evidence on retry. Never send a prior partial draft to the independent reader. These are starting values for offline tests and an unscored pilot.
+
+### 3. Show the actual cost of recovery
+
+Keep [Provider.bound](../lab/providers.py) and [transactional admission](../lab/model_calls.py) as the default. A smaller `max_tokens` request alone does not establish a smaller billable ceiling. The current configuration distinguishes the requested answer limit from the declared output limit, which may include reasoning.
+
+- At planning time print the largest reservation by role and retry tier, total call allowance, and conservative cost of the longest permitted path. Show whether the first request fits. Allow partial-budget plans with a visible warning.
+- At refusal show the binding constraint, current spend, outstanding holds, required reservation and shortfall in integer nUSD. Compute plan, per-job, daily and lifetime headroom separately. A preview cannot authorize a dispatch.
+- Reduce reservations only where the adapter can establish a hard upper bound for the exact serialized input, framing and all billable output including reasoning. Pin the accounting method and rates. Preserve shared-context constraints. Fall back to the existing bound whenever the guarantee is unavailable. Never use average usage or an estimated token count for admission.
+- Test the historical shortfall of 16,360,000 nUSD, exact fit, one unit below, pending reservations, daily rollover and provider overrun. Verify a breach blocks further paid work. Test the fallback even if no tighter adapter is available.
+
+### 4. Check mathematical evidence before reuse
+
+**Director and author examples.** Add optional structured SAT examples to their schemas. Accept a reference to a prior measurement or a bounded CNF. Validate width, literal types, uniqueness within clauses, clause count and variable limits before computation. Treat numerical claims in prose as unverified. Require a checked example reference for any decision recorded as a refutation. Resolve new examples before passing the brief onward. Attach computed values and any discrepancy. If the example fails, remove its status as evidence and leave the director's proposed bound as a conjecture. Preserve the original response for audit. A pivot alone never changes a verdict.
+
+**Bounded local challenge.** Start with a deterministic generator of clauses sharing one variable in both polarities with disjoint private variables. Enumerate widths up to the objective width and vary the number of clauses per sign. Include two clauses per sign at width four. This produces the 13-variable regression case without reading a trial answer file. Keep the existing hosted challenger limit of eight variables initially. Permit up to 13 variables and four clauses for the new local generator and structured director or author examples in the pilot. Record this family as exposed.
+
+Pin generator version, order, formula count, CPU, memory and elapsed-time limits in the plan. Run expensive checks in a bounded local worker. Deduplicate canonical formulas, save progress by candidate ID and charge repeated work against the same limits after restart. Stop with incomplete coverage on exhaustion. A crashed or timed-out check cannot label a candidate safe. Measure runtime offline before enabling larger cases live.
+
+**Evidence flow.** Before a claim exists, store director examples as measurements only. Once the challenge is saved, bind checks to the current proposal. Use [research_sat.check](../lab/research_sat.py) to check previous witnesses first, then new structured examples, hosted challenges and generated candidates. Preserve source, canonical clauses, measured b and h, tree, checker version and coverage counts. For a potential violation of q b ≤ p h, run [direct replay](../lab/replay.py) at height h and rule out fixed sets through floor(p h / q). Only successful replay may refute the matching frozen claim. A disagreement between local checkers stops the turn for investigation. A disagreement with an agent is recorded as feedback.
+
+Return checked failures, failed inference, review objections and remaining obligations to the director and repair author. Link a revision to its parent and recheck all prior witnesses before treating it as a survivor. Keep the independent reader's existing restricted input. Finite survival leaves a claim open. Written acceptance yields at most a candidate proof. Formal acceptance still requires semantic approval and the local Lean and axiom checks.
