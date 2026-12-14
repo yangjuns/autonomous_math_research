@@ -7,7 +7,51 @@ from itertools import combinations
 from sat import adaptive, fixed
 
 
-def work(kind, data):
+def path_methods(methods):
+    for item in methods:
+        tool = item["tool"]
+        params = tool.get("parameters", {})
+        if (
+            params.get("test") == "outside-false-v1"
+            and params.get("constant_answers") == [0, 1]
+            and len(tool.get("hypotheses", [])) == 1
+            and not {"refuted", "superseded", "disputed"}.intersection(
+                item["guarantees"].values()
+            )
+        ):
+            yield item
+
+
+def use_paths(methods, clause):
+    for item in path_methods(methods):
+        answers = item["tool"]["parameters"]["constant_answers"]
+        check = f"All triples of {clause} covered by constant answers {answers}."
+        outcome = "applied"
+        reason = (
+            f"Candidate bound b ≤ {len(answers)}h for clauses satisfying this check."
+        )
+        for triple in combinations(clause, 3):
+            outside = [v for v in clause if v not in triple]
+            if not any(all((v > 0) != bit for v in outside) for bit in answers):
+                check = f"No answer in {answers} falsifies {outside} outside {triple}."
+                outcome = "failed"
+                reason = check + " The bound remains open."
+                break
+        return {
+            "version": item["version"],
+            "mapping": f"Use constant paths {answers} on clause {clause}.",
+            "checks": [check],
+            "outcome": outcome,
+            "reason": reason,
+        }
+
+
+def work(kind, data, methods=()):
+    if kind == "transfer":
+        app = use_paths(methods, data["clause"])
+        if not app:
+            return {"unfinished": "missing path method", "next": "develop a path cover"}
+        return {"test": app["reason"], "applications": [app]}
     if kind == "proof":
         if data.get("family") == "core-pair":
             return {
@@ -23,7 +67,7 @@ def work(kind, data):
                 "unfinished": "new slope requires a new argument",
                 "next": "inspect extremizers",
             }
-        return {
+        result = {
             "argument": [
                 "Take both constant-answer paths in an optimal tree. Their union has size at most 2h − 1 by the shared root.",
                 "Every triple clause is touched. If only one variable in a four-clause were touched, the path falsifying it would leave a triple. None touched leaves the clause intact.",
@@ -31,6 +75,23 @@ def work(kind, data):
             ],
             "gap": "Awaiting independent review and Lean.",
         }
+        for item in path_methods(methods):
+            result["applications"] = [
+                {
+                    "version": item["version"],
+                    "mapping": "Two constant paths on a qualifying tree of width-four CNF.",
+                    "checks": [
+                        "At most one outside literal per triple. One constant assignment falsifies it."
+                    ],
+                    "outcome": "applied",
+                    "reason": "The shared root improves the candidate bound to 2h − 1 for h ≥ 1.",
+                }
+            ]
+            result["argument"][1] = (
+                item["tool"]["rule"] + " " + result["applications"][0]["checks"][0]
+            )
+            break
+        return result
     if kind == "propose":
         return {
             "argument": [
@@ -64,4 +125,11 @@ def work(kind, data):
 
 if __name__ == "__main__":
     packet = json.load(sys.stdin)
-    print(json.dumps(work(packet["kind"], packet["input"])))
+    kind, data = packet["kind"], packet["input"]
+    result = work(kind, data, packet.get("library", {}).get("methods", []))
+    if "library" in packet and kind in ("propose", "repair", "proof"):
+        from sat_methods import proposals
+
+        if tools := proposals(kind, data):
+            result["tools"] = tools
+    print(json.dumps(result))

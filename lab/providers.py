@@ -77,9 +77,29 @@ class Provider:
             integer(self.cached_nusd, 0, self.input_nusd)
 
     @property
+    def context_limit(self):
+        # https://ai.google.dev/gemini-api/docs/thinking#token-limits
+        # Carbon shares this limit across input, reasoning and answer tokens.
+        if self.provider == "gemini" and self.model == "gemini-4-carbon":
+            return 1_048_576
+        return self.input_limit + self.output_limit
+
+    @property
     def bound(self):
-        # Reserve the provider's full billable ceilings, including hidden tokens.
-        return self.input_limit * self.input_nusd + self.output_limit * self.output_nusd
+        # Maximize cost over feasible usage, filling the more expensive side first.
+        space = self.context_limit
+        total = 0
+        for price, limit in sorted(
+            [
+                (self.input_nusd, self.input_limit),
+                (self.output_nusd, self.output_limit),
+            ],
+            reverse=True,
+        ):
+            count = min(space, limit)
+            total += count * price
+            space -= count
+        return total
 
     @property
     def destination(self):

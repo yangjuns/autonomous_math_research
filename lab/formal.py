@@ -75,8 +75,13 @@ def refresh(store):
             store.read(check["receipt"])
             if check["status"] != "accepted":
                 raise RuntimeError("active argument lacks an accepted check")
-        edges.append((arg["claim"], set(json.loads(arg["premises"])),
-                      check["receipt"] if check else arg["artifact"]))
+        edges.append(
+            (
+                arg["claim"],
+                set(json.loads(arg["premises"])),
+                check["receipt"] if check else arg["artifact"],
+            )
+        )
     while True:
         size = len(proofs)
         for name, deps, evidence in edges:
@@ -97,7 +102,9 @@ def refresh(store):
         elif row["verdict"] == "formally proved":
             store.sql(
                 """UPDATE claims SET verdict='open',validation='suspended',evidence=NULL
-                   WHERE id=?""", (name,))
+                   WHERE id=?""",
+                (name,),
+            )
             store.event(None, "support suspended", name)
     discovery.recover(store)
 
@@ -122,9 +129,12 @@ def _request(store, data, verifier):
     specs = [store.claim(n)["spec"] for n in names]
     review = data["review"]
     if (
-        not data["author"] or not isinstance(review, dict)
-        or not review.get("reviewer") or data["author"] == review["reviewer"]
-        or review.get("approved") is not True or review.get("specs") != specs
+        not data["author"]
+        or not isinstance(review, dict)
+        or not review.get("reviewer")
+        or data["author"] == review["reviewer"]
+        or review.get("approved") is not True
+        or review.get("specs") != specs
         or not review.get("meaning")
     ):
         raise ValueError("independent meaning review missing or stale")
@@ -133,8 +143,10 @@ def _request(store, data, verifier):
         for name, key in zip(names, specs, strict=True)
     ]
     return {
-        "protocol": proof_verifier.PROTOCOL, "version": verifier.version,
-        "conclusion": statements[-1], "premises": statements[:-1],
+        "protocol": proof_verifier.PROTOCOL,
+        "version": verifier.version,
+        "conclusion": statements[-1],
+        "premises": statements[:-1],
         "target": " → ".join(f"({item['spec']['lean']})" for item in statements),
         "term": data["term"],
     }
@@ -144,24 +156,32 @@ def _check(store, data, inputs, artifact, verifier, previous, action):
     """Run checks outside the write lock. Commit only against the same input revision."""
     name, premises = data["claim"], data["premises"]
     token = history.start(
-        store, "lean-" + name, "lean" if action == "submit" else "reverify",
-        inputs, actor=data["author"] if action == "submit" else verifier.version,
-        target=name, direction="formal",
+        store,
+        "lean-" + name,
+        "lean" if action == "submit" else "reverify",
+        inputs,
+        actor=data["author"] if action == "submit" else verifier.version,
+        target=name,
+        direction="formal",
     )
     evidence = {
-        "attempt": token, "action": action, "claim": name, "premises": premises,
-        "inputs": inputs, "artifact": artifact, "verifier": verifier.identity,
+        "attempt": token,
+        "action": action,
+        "claim": name,
+        "premises": premises,
+        "inputs": inputs,
+        "artifact": artifact,
+        "verifier": verifier.identity,
         "fingerprint": verifier.fingerprint,
         "previous": previous["receipt"] if previous else None,
     }
+    if verifier.script is not None:
+        evidence["adapter_source"] = store.put(verifier.script.hex())
     status, reason = "accepted", "meaning review and Lean passed"
     request = None
     failure = None
     try:
         request = _request(store, data, verifier)
-        evidence["request"] = store.put(request)
-        evidence["target"] = digest(request["target"].encode())
-        evidence["review"] = data["review"]
         evidence["lean"] = verify(request["target"], data["term"])
         review = verifier.review(request)
         evidence["verifier_response"] = review
@@ -176,17 +196,34 @@ def _check(store, data, inputs, artifact, verifier, previous, action):
         status = "inconclusive" if "lean" in evidence else "rejected"
         reason, failure = str(exc), exc
 
+    if request:
+        evidence["request"] = store.put(request)
+        evidence["target"] = digest(request["target"].encode())
+        evidence["review"] = data["review"]
     with store.transaction():
         current = latest(store, artifact)
+        stale = None
         if (current and current["seq"]) != (previous and previous["seq"]):
-            history.outcome(store, token, "cancelled", store.put("newer verification"))
-            return {"claim": name, "artifact": artifact, "status": "stale", "reason": "newer verification"}
+            stale = "newer verification"
         if request:
             for item in [*request["premises"], request["conclusion"]]:
-                row = store.sql("SELECT spec FROM claims WHERE id=? AND current", (item["id"],)).fetchone()
+                row = store.sql(
+                    "SELECT spec FROM claims WHERE id=? AND current", (item["id"],)
+                ).fetchone()
                 if not row or row[0] != item["hash"]:
-                    history.outcome(store, token, "cancelled", store.put("superseded inputs"))
-                    return {"claim": name, "artifact": artifact, "status": "stale", "reason": "superseded inputs"}
+                    stale = "superseded inputs"
+        if stale:
+            receipt = store.put(
+                dict(evidence, at=store.clock(), status="stale", reason=stale)
+            )
+            history.outcome(store, token, "cancelled", receipt)
+            return {
+                "claim": name,
+                "artifact": artifact,
+                "status": "stale",
+                "reason": stale,
+                "receipt": receipt,
+            }
         if status == "accepted":
             try:
                 _acyclic(store, name, premises)
@@ -198,24 +235,52 @@ def _check(store, data, inputs, artifact, verifier, previous, action):
             """INSERT INTO proof_checks
             (attempt,at,claim,artifact,inputs,verifier,fingerprint,status,receipt)
             VALUES(?,?,?,?,?,?,?,?,?)""",
-            (token, at, name, artifact, inputs, verifier.version,
-             verifier.fingerprint, status, receipt),
+            (
+                token,
+                at,
+                name,
+                artifact,
+                inputs,
+                verifier.version,
+                verifier.fingerprint,
+                status,
+                receipt,
+            ),
         )
         if status == "accepted":
-            store.sql("INSERT OR IGNORE INTO arguments VALUES(?,?,?,1)",
-                      (artifact, name, json.dumps(premises)))
-        store.sql("UPDATE arguments SET active=? WHERE artifact=?", (status=="accepted", artifact))
+            store.sql(
+                "INSERT OR IGNORE INTO arguments VALUES(?,?,?,1)",
+                (artifact, name, json.dumps(premises)),
+            )
+        store.sql(
+            "UPDATE arguments SET active=? WHERE artifact=?",
+            (status == "accepted", artifact),
+        )
         refresh(store)
         validation = "unchecked"
         if status == "accepted":
             validation = "conditional"
             if store.claim(name)["verdict"] == "formally proved":
-                validation = "kernel-checked proof" if action == "submit" else "reverified"
-        history.outcome(store, token, "success" if status=="accepted" else status, receipt, validation)
+                validation = (
+                    "kernel-checked proof" if action == "submit" else "reverified"
+                )
+        history.outcome(
+            store,
+            token,
+            "success" if status == "accepted" else status,
+            receipt,
+            validation,
+        )
         store.event(None, action + " " + status, receipt)
     if action == "submit" and failure:
         raise failure
-    return {"claim":name, "artifact":artifact, "status":status, "receipt":receipt, "reason":reason}
+    return {
+        "claim": name,
+        "artifact": artifact,
+        "status": status,
+        "receipt": receipt,
+        "reason": reason,
+    }
 
 
 def _version(previous, requested):
@@ -226,14 +291,36 @@ def _version(previous, requested):
     return proof_verifier.BUILTIN
 
 
-def submit(store, name, premises, author, review, term, *, verifier=None):
-    data = {"claim":name, "premises":premises, "author":author, "term":term, "review":review}
+def submit(
+    store,
+    name,
+    premises,
+    author,
+    review,
+    term,
+    *,
+    verifier=None,
+    expected_fingerprint=None,
+):
+    data = {
+        "claim": name,
+        "premises": premises,
+        "author": author,
+        "term": term,
+        "review": review,
+    }
     inputs = store.put(data)
     # Preserve the original argument ID when an older submission is resubmitted.
-    row = store.sql("SELECT artifact FROM proof_checks WHERE inputs=? ORDER BY seq DESC LIMIT 1", (inputs,)).fetchone()
+    row = store.sql(
+        "SELECT artifact FROM proof_checks WHERE inputs=? ORDER BY seq DESC LIMIT 1",
+        (inputs,),
+    ).fetchone()
     artifact = row[0] if row else inputs
     previous = latest(store, artifact)
-    profile = proof_verifier.load(store.root, _version(previous, verifier))
+    requested = proof_verifier.selected_version(store.root, verifier)
+    profile = proof_verifier.load(store.root, _version(previous, requested))
+    if expected_fingerprint is not None and profile.fingerprint != expected_fingerprint:
+        raise PermissionError("verifier changed since plan approval")
     result = _check(store, data, inputs, artifact, profile, previous, "submit")
     if result["status"] != "accepted":
         raise ValueError(result["reason"])

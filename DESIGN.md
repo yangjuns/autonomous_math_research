@@ -87,6 +87,10 @@ The [old cycle](../research_lab/README.md) tests hypotheses across experiments a
 
 ### End-to-end workflow
 
+The [first autonomous implementation](RESEARCH.md) runs one objective at a time. Each campaign pins the objective, providers, controller, call limit and spending cap. Its director receives all completed turns in this campaign, including checked objections and failed terms. A pivot changes the approach within the original scope. A repair keeps earlier evidence and freezes any revised SAT bound separately. The reviewer sees only a submitted argument or a statement pair. A reviewer cannot change the objective, write a verdict into the claim graph or increase spending.
+
+The local controller independently replays counterexamples to rational linear SAT bounds. A written review leaves a general bound provisional. For operator-supplied formal targets, the controller requires both independent semantic acceptance and the versioned Lean submission path. An unresolved translation stops that campaign. The controlled comparison and unattended endurance trial remain separate experiments.
+
 The director chooses which mathematical obstacle to tackle. In a single-agent lab, that agent also performs the director's reviews and receives the same attempt history. The controller enforces budgets, saves checkpoints and routes evidence. The first pilot runs the roles in sequence with one job slot. The same decisions apply when several questions run in parallel.
 
 ```mermaid
@@ -361,6 +365,14 @@ Use **Lean 4** before marking a link in the direction's implication chain proved
 2. **Check the proof.** Pin the toolchain, libraries and checker. Follow [Lean's proof validation guidance](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) to rebuild in isolation and compare the declaration and its transitive definitions against the trusted target. Use `lake comparator` where supported. Audit [axiom dependencies](https://lean-lang.org/doc/reference/latest/Axioms/) and initially allow only `propext`, `Classical.choice` and `Quot.sound`. Reject placeholders, extra axioms and compiler-trust shortcuts outside that policy. Workers cannot edit the target or checker.
 3. **Record the scope.** Require both checks for formal acceptance. Store the target hash, meaning review, proof and validation log together. An explicit assumption remains visible even after Lean accepts the implication. A timeout or failed translation leaves the mathematical question open unless other evidence settles it.
 
+### Verifier versions and dependency recovery
+
+Math Research owns the immutable claims, submissions, evidence, dependency graph and decisions about which results may be used. A separate Math Verifier release may review one frozen argument through the [versioned local interface](VERIFIER.md). The controller binds responses to the exact request and verifier identity. It enforces the independent meaning attestation, Lean check and axiom policy for every accepted argument.
+
+Append a receipt on each submission or replay. Preserve the original terms and judgments. Select a full replay when the extent of a fault is unknown. For a localized defect, select the affected proof, statement or verifier version and follow its downstream dependencies. Compare the installed verifier, checker, toolchain and environment fingerprints to identify stale checks. An unchanged reader attestation provides no new semantic evidence. A suspected translation error calls for fresh meaning review.
+
+On rejection or inconclusive verification, withdraw that argument's support and recompute the graph in the same transaction. A formerly proved claim without a complete surviving proof returns to open with suspended validation. Preserve independent alternatives, reopen lost search coverage, and restore conclusions when a complete proof becomes available again. Keep every historical result available for audit.
+
 ### Independent verifier test
 
 Before research trials and after changes to the reviewer or checker, give the verifier a shuffled, held-out set of correct and flawed submissions without involving the research workers. An independent evaluator freezes the expected verdict and reason for each case. Include both classes in each of two tests.
@@ -539,6 +551,7 @@ Start with one supervised Python controller, a local SQLite store, immutable art
 | Architecture proposal | ID, revision, starting architecture version, proposed change, evidence, benefits, costs, risks, test, rollback plan, owner decision and timestamp, applied version |
 | Claim version | ID, precise statement, definition hashes, assumptions, scope, parent relation, four judgments from §5 |
 | Argument | Target version, approach, required claim versions, composition step, proof artifact, first gap, review |
+| Verification receipt | Attempt, time, proof and ordered input hashes, verifier version and fingerprint, environment, reader evidence, Lean output or failure, result, previous receipt |
 | Mathematical tool version | Stable ID, revision, predecessor, originating attempt, obstacle, rule, inputs, hypotheses, output, examples, limitations, linked claim versions, sources and artifacts |
 | Tool application | Tool version, target version, attempt ID, input mapping, hypothesis checks, outcome, evidence, dependent arguments or search ranges |
 | Source or failure | Versioned citation, locator, search history, disputed step, evidence strength, witness or reply, applicable scope, retry condition |
@@ -609,6 +622,8 @@ For local searches, report baseline and actual work, the rules responsible for s
 > The width-three equality passed written review and awaits Lean verification. A replayed seven-variable example refutes its width-four extension. The two-path argument gives a candidate replacement bound. Next up are an independent proof review and a search for the same bound under alternative terminology. No conclusion about unrestricted SAT follows.
 
 ### Implementation order and acceptance tests
+
+The [implementation plan](IMPLEMENTATION_PLAN.md) tracks the single-slot rollout. The [Step 3.5 stabilization design](STABILIZATION.md) specifies recovery, evidence checks and reliability measurements before the controlled benchmark.
 
 **Run the smallest research loop first.** Once the durable queue and verifier pass their tests, run one question at a time with one job slot. A proposer, a skeptic and an independent reviewer take turns in fresh contexts. A local exact checker replays witnesses and Lean checks proofs under §5. Use simple fixed caps, a frozen set of sources and no background monitor. For the pilot, run the workflow evaluator on saved records after the trial so it cannot influence the comparison. In the restart trial, force a restart after a candidate witness is saved but before replay.
 

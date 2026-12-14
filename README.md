@@ -1,6 +1,16 @@
 # Local mathematics lab
 
-This implements the single-slot calibration stage of [DESIGN.md](DESIGN.md). It includes a scripted SAT pilot, bounded discovery jobs, a Lean submission path and an isolated workflow evaluator. The independent verifier supports live local inference and explicitly approved hosted reviews. The pilot remains scripted. Ordinary lab commands make no provider calls. No background service is installed.
+The lab runs [autonomous research campaigns](RESEARCH.md) with a hosted director, proposer, challenger, reviewer and repair agent. A local controller checks SAT witnesses and Lean proofs, saves evidence and enforces spending limits. The [design](DESIGN.md) also describes later experiments. The scripted pilot below remains an offline calibration exercise. No background service is installed.
+
+## Autonomous research
+
+Start by inspecting a plan. This command makes no model calls and grants zero spending.
+
+```sh
+python3 -m lab --root .lab/campaign research-plan research.sat.json reviewer.gemini.json --rounds 2 --cap-nusd 0
+```
+
+See the [campaign guide](RESEARCH.md) for approval, agent visibility, proof requirements, recovery and the two objective formats. Only `research --approve-plan DIGEST` dispatches research agents. Use `research-status DIGEST` to inspect the saved decisions without credentials. The separate `review` command runs verifier calibration.
 
 ## Run locally
 
@@ -15,6 +25,35 @@ python3 -m lab --root .lab/trial run
 The default root is `.lab`. Use a fresh root for another run. Repeating seed and run in a completed root preserves the existing results. Each root contains lab.db, immutable JSON objects and a regenerated note.md. Use `python3 -m lab report` to rebuild the default note.
 
 For the restart exercise, replace the run command with three invocations of `step`, then invoke `run` in a fresh process. After step three, the candidate is stored and the width-four claim is open. Replay checks every path and every assignment of every fixed set through the stated height. Only this check can refute the pilot claim. The repair remains open. The width-three argument and reviewer notes are scripted examples.
+
+## Mathematical tool library
+
+Each root has a private [library](DESIGN.md#develop-and-reuse-mathematical-tools). The scripted SAT pilot saves the triple criterion and a way to convert adaptive paths to a fixed set. The proof worker for `fit` looks up that method before attempting the width-four repair. The following standalone trial also works on a fresh root or an older pilot with no saved methods.
+
+```sh
+python3 -m lab --root .lab/methods tool-trial
+python3 -m lab --root .lab/methods run
+python3 -m lab --root .lab/methods tools "paths fixed set"
+python3 -m lab --root .lab/methods tools --id cover-triples-by-paths --all-versions
+```
+
+If the method is missing, the trial queues a repair job that searches a small family of constant assignments. Two fresh workers retrieve the proposal by obstacle and check all triples of a single-sign clause and a mixed-sign clause. Inspect `note.md` for the transfer and the failed hypothesis. These are calibration examples. Library records cannot prove a claim or authorize pruning. Linked claim verdicts come from the current proof graph.
+
+Use `save-tool FILE` with a JSON object. A draft needs only `id`, `obstacle` and `rule`. For example,
+
+```json
+{"id":"shared-root","obstacle":"Bound the union of query paths","rule":"Count the shared root once.","hypotheses":["All paths start at the same internal root."],"inputs":"k paths of length at most h","output":"Union size at most 1 + k(h - 1)"}
+```
+
+Use lowercase letters, digits, hyphens and underscores for IDs, starting with a letter or digit. Optional details include `example`, `limits`, `gap`, a `parameters` object and lists of `sources`, frozen `claims` and local `artifacts` hashes. To revise, submit the full entry with the current `version` hash in `predecessor`. An identical entry under the same ID records a rediscovery. Search matches all terms across the ID, obstacle, rule, inputs and output. Old revisions and their applications remain available with `--all-versions`.
+
+Use `apply-tool FILE` to record a transfer. Supply the exact version from `tools`, a current target ID in this root and one check per hypothesis in order. Outcomes are `applied`, `failed` and `inconclusive`. For the trial above, an application of the shared-root example could read
+
+```json
+{"version":"REPLACE_WITH_SHARED_ROOT_HASH","target":"transfer-mixed-v1","mapping":"Two paths on the five-literal clause","checks":["Both paths start at the same query."],"outcome":"inconclusive","reason":"The size estimate alone cannot establish triple coverage."}
+```
+
+Research workers can return lists named `tools` and `applications` alongside ordinary or unfinished results. The controller supplies the target, attempt and visible versions, then saves both lists with the checkpoint. The director receives links to these records. Ordinary research packets use the obstacle in the job input or claim, with defaults for the scripted SAT questions. Blind and independent jobs receive no library context. Keep held-out trials in separate fresh roots. No model call or code execution is triggered by saving a tool.
 
 ## Recovery
 
@@ -40,6 +79,19 @@ A separate reader compares the meaning, quantifiers, boundary cases and hypothes
 The review is an operator attestation. Identities are unauthenticated. Keep the controller and target files outside worker access. Use only closed propositions over Lean's built-in environment. Encode assumptions in the proposition and list them in the metadata. The checker wraps a restricted one-line term in a fixed declaration, builds from source in isolation and audits the axiom list. It rejects tactic blocks and custom imports. It does not support general Lean projects or comparator-based validation.
 
 With premises, supply their hashes in order before the conclusion hash. The term proves the implication from those premises. The claim stays open until every dependency of at least one checked argument has a proof. Use `supersede CLAIM` to retire an exact version and recompute support through the graph. Freeze replacements under new IDs.
+
+## Verifier versions and replay
+
+Use [Rechecking formal proofs](VERIFIER.md) for the Math Verifier interface, installation, scope selection and recovery. `builtin-v1` keeps the current independent reader attestation and local Lean checker. A separately installed verifier can impose additional checks. Each submission or replay keeps a new immutable result linked to its exact inputs. Rechecking a saved attestation does not request a new AI review.
+
+```sh
+python3 -m lab --root .lab verification-history
+python3 -m lab --root .lab reverify --affected-only --dry-run
+python3 -m lab --root .lab reverify --affected-only
+python3 -m lab --root .lab reverify --all
+```
+
+The last two commands are alternative scopes. For a suspect lemma, use `reverify --affected-only --claim CLAIM`. Losing the last supported proof suspends the claim and any conclusions relying solely on it. Independent alternatives remain usable. These commands operate on formal submissions and make no model calls. Held-out calibration runs stay separate.
 
 ## Live verifier calibration
 
@@ -167,7 +219,7 @@ Read the private .lab/example/note.md and follow its JSON links. Existing databa
 
 ## Director and Workflow Evaluator
 
-The pilot director follows a deterministic policy for the SAT questions. `director` reviews the attempt log through a fixed cutoff. Its stored decision links to the delivered records. The director can pivot while a proposal awaits review. The evaluator has no authority over research choices.
+The offline pilot director follows a deterministic policy for the SAT questions. `director` reviews the attempt log through a fixed cutoff. Its stored decision links to the delivered records. The autonomous director runs within `research` and sees just its own campaign history. The evaluator has no authority over research choices.
 
 The controller runs the evaluator in a fresh Bubblewrap process using a JSON snapshot and no live database mount. It records the report and any proposal. The evaluator is rule-based. It measures attempts, review waits, failures, recovery, retries, cost and verified throughput. Its current actionable diagnosis covers duplicate charges for identical literature requests. The mock lookup API expects a fingerprint covering the exact query, source versions and access scope. Independent reviews always have separate reservations. The report includes the latest aggregate verifier result when one is available and flags missing evidence otherwise.
 

@@ -526,6 +526,11 @@ def recover(s):
             s.sql("DELETE FROM exclusions WHERE item=?", (item,))
             s.enqueue("direct-" + item, D, "direct", {"clauses": data["clauses"]})
             s.event("direct-" + item, "reopened coverage", proof)
+        elif proof != s.claim(rule)["evidence"]:
+            s.sql(
+                "UPDATE exclusions SET proof=? WHERE item=?",
+                (s.claim(rule)["evidence"], item),
+            )
 
 
 def prepare_fit(s):

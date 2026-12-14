@@ -271,6 +271,7 @@ class Calibration(unittest.TestCase):
         with patch.object(Provider, "post", return_value=response):
             result = model_calls.call(self.s, "a", self.paid, {}, "key")
         self.assertEqual(result["error"], "failed")
+        self.assertEqual(result["finish_reason"], "length")
         self.assertEqual(model_calls.balance(self.s)["spent_nusd"], 95)
 
     def test_reconcile_crash_and_timeout_once(self):

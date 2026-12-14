@@ -29,6 +29,7 @@ def tick(s, force=False):
             or s.sql("SELECT 1 FROM jobs WHERE state IN ('running','ready')").fetchone()
             or (not force and now < cfg["due"])
             or (cfg["lease"] and cfg["expiry"] > now)
+            or history.active_cohort(s, now)
         ):
             return
         token = uuid4().hex

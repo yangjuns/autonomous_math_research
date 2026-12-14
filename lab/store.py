@@ -23,6 +23,9 @@ def digest(data):
 
 class Store:
     def __init__(self, root, clock=time.time):
+        # Isolated scorers import the serialization helpers without the library.
+        from . import library
+
         self.root = Path(root)
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.objects = self.root / "objects"
@@ -52,6 +55,7 @@ class Store:
           artifact TEXT PRIMARY KEY, claim TEXT REFERENCES claims, premises TEXT, active INTEGER);
         """)
         history.initialize(self)
+        library.initialize(self)
         if self.sql("PRAGMA quick_check").fetchone()[0] != "ok":
             raise RuntimeError("database integrity failure, restore a verified backup")
 
@@ -174,7 +178,7 @@ class Store:
             if self.sql("SELECT paused FROM control").fetchone()[0]:
                 return
             cfg = history.config(self)
-            if cfg["lease"] and cfg["expiry"] > now:
+            if (cfg["lease"] and cfg["expiry"] > now) or history.active_cohort(self, now):
                 return
             if self.sql("SELECT 1 FROM jobs WHERE state='running'").fetchone():
                 return
@@ -211,12 +215,17 @@ class Store:
             (job["id"], job["token"], self.clock()),
         ).fetchone()
 
-    def save(self, job, checkpoint, release=False):
-        key = self.put(checkpoint)
+    def save(self, job, checkpoint, release=False, *, research=None):
         with self.transaction():
             row = self.live(job)
             if not row:
                 return False
+            if research:
+                from . import library
+
+                records = library.record(self, row["token"], row["claim"], **research)
+                checkpoint = {**checkpoint, "tool_records": records}
+            key = self.put(checkpoint)
             prev = self.read(row["checkpoint"]) if row["checkpoint"] else {}
             repeats = row["repeats"]
             state = "running"

@@ -40,3 +40,16 @@ def check(clauses, tree, bound):
                 for bits in product((False, True), repeat=size)
             ):
                 raise ValueError(f"fixed set {subset} works")
+
+
+def check_violation(clauses, result, bound):
+    """Verify the tree at its own height and exclude every relevant fixed set."""
+    p, q = bound
+    h = result["h"]
+    if q * result["b"] <= p * h:
+        return
+    check(clauses, result["tree"], h)
+    through = p * h // q
+    if through > h:
+        check(clauses, result["tree"], through)
+    result["fixed_through"] = through

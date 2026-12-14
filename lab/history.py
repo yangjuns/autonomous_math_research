@@ -10,8 +10,22 @@ def initialize(s):
     CREATE TABLE IF NOT EXISTS model_calls(
       id TEXT PRIMARY KEY, inputs TEXT NOT NULL, bound INTEGER NOT NULL,
       result TEXT, cost INTEGER, settled REAL, breach INTEGER DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS cohort_leases(
+      operation TEXT PRIMARY KEY REFERENCES model_calls(id),
+      cohort TEXT NOT NULL, plan TEXT NOT NULL, expiry REAL NOT NULL);
     CREATE TABLE IF NOT EXISTS verifier_reports(
       digest TEXT PRIMARY KEY, at REAL, report TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS research_steps(
+      plan TEXT NOT NULL, seq INTEGER NOT NULL, operation TEXT UNIQUE NOT NULL,
+      record TEXT NOT NULL, PRIMARY KEY(plan,seq));
+    CREATE TABLE IF NOT EXISTS research_attempts(
+      plan TEXT NOT NULL, turn INTEGER NOT NULL, attempt INTEGER NOT NULL,
+      operation TEXT UNIQUE NOT NULL REFERENCES model_calls(id), role TEXT NOT NULL,
+      max_tokens INTEGER NOT NULL, parent TEXT, failure TEXT, decision TEXT,
+      PRIMARY KEY(plan,turn,attempt));
+    CREATE TABLE IF NOT EXISTS research_checks(
+      operation TEXT NOT NULL REFERENCES model_calls(id), slot INTEGER NOT NULL,
+      candidate TEXT NOT NULL, result TEXT, PRIMARY KEY(operation,slot));
     CREATE TABLE IF NOT EXISTS history(
       seq INTEGER PRIMARY KEY, attempt TEXT, at REAL, version INTEGER,
       job TEXT, direction TEXT, tactic TEXT, inputs TEXT, parent TEXT,
@@ -54,6 +68,13 @@ def initialize(s):
         "INSERT OR IGNORE INTO workflow VALUES(1,1,?,?,?,NULL,0,NULL,NULL)",
         (WEEK, now + WEEK, now),
     )
+
+
+def active_cohort(s, now):
+    return s.sql(
+        "SELECT l.*,m.bound FROM cohort_leases l JOIN model_calls m ON m.id=l.operation WHERE l.expiry>?",
+        (now,),
+    ).fetchall()
 
 
 def config(s):
@@ -228,6 +249,14 @@ def direct(s):
             decision["next"] = (
                 "Independently review the fitted bound and formalize the remaining argument."
             )
+        decision["tool_records"] = [
+            r[0]
+            for r in s.sql(
+                """SELECT m.record FROM math_records m JOIN history h ON h.attempt=m.attempt
+                   WHERE h.seq>? AND h.seq<=? AND h.outcome!='started' ORDER BY h.seq,m.rowid""",
+                (review["previous"], review["cutoff"]),
+            )
+        ]
         decision["reviewed_history"] = s.put(
             [
                 dict(r)

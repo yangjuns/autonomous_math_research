@@ -1,0 +1,5 @@
+{
+  "kind": "sat",
+  "width": 4,
+  "question": "Find a strong universal linear upper bound on b in terms of h at width at most four. Start by investigating whether the factor can be one. If an example rules out a factor, account for it in the next conjecture and explain what remains open."
+}

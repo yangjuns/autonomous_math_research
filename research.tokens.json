@@ -1,0 +1,7 @@
+{
+  "director": 4096,
+  "propose": 8192,
+  "repair": 8192,
+  "challenge": 4096,
+  "review": 4096
+}

@@ -1,9 +1,13 @@
 """At most one billable dispatch per operation, including across controller restarts."""
 
 import http.client
+import time
+from dataclasses import dataclass
 
 from . import history
 from .providers import HTTPStatusError, integer, parse
+
+MAX_COHORT_WORKERS = 8
 
 
 def balance(s):
@@ -43,7 +47,9 @@ def reconcile(s, operation, amount, receipt):
         if not row:
             raise ValueError("no outstanding reservation")
         cfg = history.config(s)
-        if cfg["lease"] == operation and cfg["expiry"] > s.clock():
+        if (cfg["lease"] == operation and cfg["expiry"] > s.clock()) or any(
+            row["operation"] == operation for row in history.active_cohort(s, s.clock())
+        ):
             raise RuntimeError("call still in progress")
         result = row["result"]
         if not result:
@@ -61,24 +67,91 @@ def reconcile(s, operation, amount, receipt):
         )
 
 
-def admit(s, bound):
-    if not bound:
-        return
+@dataclass(frozen=True)
+class Campaign:
+    plan: str
+    cap: int
+    role: str
+    parent: str | None
+    turn: int
+    attempt: int
+    max_calls: int
+    max_retries: int
+    cohort: str | None = None
+
+
+def headroom(s, bound, plan=None, cap=None):
+    """Advisory outside reserve(). Never use a preview to authorize a call."""
     path = s.root / "budget.json"
     caps = parse(path.read_bytes()) if path.exists() else {}
     b = balance(s)
-    held = b["reserved_nusd"] + bound
-    if (
-        bound > integer(caps.get("per_job_nusd", 0))
-        or held + b["today_nusd"] > integer(caps.get("daily_nusd", 0))
-        or held + b["spent_nusd"] > integer(caps.get("total_nusd", 0))
-    ):
-        raise PermissionError("model spending limit reached")
-    if s.sql("SELECT 1 FROM model_calls WHERE breach").fetchone():
+    held = b["reserved_nusd"]
+    available = {
+        "per_job": integer(caps.get("per_job_nusd", 0)),
+        "daily": integer(caps.get("daily_nusd", 0)) - b["today_nusd"] - held,
+        "total": integer(caps.get("total_nusd", 0)) - b["spent_nusd"] - held,
+    }
+    if cap is not None:
+        b["plan_committed_nusd"] = campaign_cost(s, plan) if plan else 0
+        available["plan"] = cap - b["plan_committed_nusd"]
+    binding = min(available, key=available.get)
+    shortage = max(0, bound - available[binding])
+    breach = bool(s.sql("SELECT 1 FROM model_calls WHERE breach").fetchone())
+    return dict(
+        **b,
+        available_nusd=available,
+        binding=binding,
+        required_nusd=bound,
+        shortfall_nusd=shortage,
+        breach=breach,
+        fits=not shortage and not breach,
+    )
+
+
+class BudgetRefusal(PermissionError):
+    def __init__(self, view):
+        self.view = view
+        kind = "research plan" if view["binding"] == "plan" else "model"
+        super().__init__(f"{kind} spending limit reached {view}")
+
+
+def admit(s, bound, campaign=None):
+    if not bound:
+        return
+    view = headroom(
+        s,
+        bound,
+        campaign.plan if campaign else None,
+        campaign.cap if campaign else None,
+    )
+    if view["breach"]:
         raise PermissionError("provider exceeded its declared limits")
+    if not view["fits"]:
+        raise BudgetRefusal(view)
 
 
-def reserve(s, operation, inputs, provider):
+def campaign_cost(s, plan):
+    return s.sql(
+        """SELECT coalesce(sum(coalesce(m.cost,m.bound)),0)
+           FROM model_calls m JOIN history h ON h.attempt=m.id
+           WHERE h.outcome='started' AND h.direction=?""",
+        ("research " + plan,),
+    ).fetchone()[0]
+
+
+def cohort_limit(s, key, plan):
+    frozen = s.read(key)
+    workers = integer(frozen.get("workers"), 2, MAX_COHORT_WORKERS)
+    if plan not in {c["plan"] for c in frozen["plans"]}:
+        raise PermissionError("plan outside approved parallel cohort")
+    return workers
+
+
+class PeerReservation(Exception):
+    """A live, same-cohort reservation temporarily consumes shared headroom."""
+
+
+def reserve(s, operation, inputs, provider, *, campaign=None):
     with s.transaction():
         if s.sql("SELECT 1 FROM model_calls WHERE id=?", (operation,)).fetchone():
             raise RuntimeError("operation already dispatched")
@@ -89,19 +162,88 @@ def reserve(s, operation, inputs, provider):
             "SELECT 1 FROM jobs WHERE state='running'"
         ).fetchone():
             raise RuntimeError("lab slot occupied")
-        admit(s, provider.bound)
+        cohort = campaign.cohort if campaign else None
+        peers = history.active_cohort(s, s.clock())
+        limit = cohort_limit(s, cohort, campaign.plan) if cohort else 1
+        if len(peers) >= limit or any(
+            row["cohort"] != cohort or row["plan"] == campaign.plan for row in peers
+        ):
+            raise RuntimeError("lab slot occupied")
+        try:
+            admit(s, provider.bound, campaign)
+        except BudgetRefusal as exc:
+            if not peers or not cohort:
+                raise
+            # Wait only when settlement could free enough shared headroom.
+            bound = sum(row["bound"] for row in peers)
+            available = exc.view["available_nusd"]
+            if (
+                min(
+                    available["plan"],
+                    available["per_job"],
+                    available["daily"] + bound,
+                    available["total"] + bound,
+                )
+                < provider.bound
+            ):
+                raise
+            raise PeerReservation from exc
+        if campaign:
+            count, retries = s.sql(
+                "SELECT count(*),count(*) FILTER (WHERE attempt>1) FROM research_attempts WHERE plan=?",
+                (campaign.plan,),
+            ).fetchone()
+            if count >= campaign.max_calls:
+                raise PermissionError("research call limit")
+            if campaign.attempt != 1:
+                prior = s.sql(
+                    """SELECT operation, decision FROM research_attempts
+                       WHERE plan=? AND turn=? AND attempt=1""",
+                    (campaign.plan, campaign.turn),
+                ).fetchone()
+                if (
+                    campaign.attempt != 2
+                    or retries >= campaign.max_retries
+                    or not prior
+                    or tuple(prior) != (campaign.parent, "retry")
+                ):
+                    raise PermissionError("retry not authorized")
         expiry = s.clock() + provider.timeout + 30
-        s.sql("UPDATE workflow SET lease=?,expiry=?", (operation, expiry))
+        if not cohort:
+            s.sql("UPDATE workflow SET lease=?,expiry=?", (operation, expiry))
         s.sql(
             "INSERT INTO model_calls(id,inputs,bound) VALUES(?,?,?)",
             (operation, inputs, provider.bound),
         )
+        if cohort:
+            s.sql(
+                "INSERT INTO cohort_leases VALUES(?,?,?,?)",
+                (operation, cohort, campaign.plan, expiry),
+            )
+        if campaign:
+            s.sql(
+                """INSERT INTO research_attempts
+                     (plan,turn,attempt,operation,role,max_tokens,parent)
+                     VALUES(?,?,?,?,?,?,?)""",
+                (
+                    campaign.plan,
+                    campaign.turn,
+                    campaign.attempt,
+                    operation,
+                    campaign.role,
+                    provider.max_tokens,
+                    campaign.parent,
+                ),
+            )
         history.start(
             s,
             operation,
-            "review",
+            campaign.role if campaign else "review",
             inputs,
-            direction="verifier calibration",
+            direction="research " + campaign.plan
+            if campaign
+            else "verifier calibration",
+            parent=campaign.parent if campaign else None,
             actor=provider.model,
             token=operation,
         )
@@ -110,7 +252,15 @@ def reserve(s, operation, inputs, provider):
 def settle(s, operation, result, cost, breach=False):
     with s.transaction():
         live = history.config(s)
-        if live["lease"] != operation or live["expiry"] <= s.clock():
+        peer = s.sql(
+            "SELECT expiry FROM cohort_leases WHERE operation=?", (operation,)
+        ).fetchone()
+        valid = (
+            peer[0] > s.clock()
+            if peer
+            else (live["lease"] == operation and live["expiry"] > s.clock())
+        )
+        if not valid:
             result = {**result, "error": "expired"}
         evidence = s.put(result)
         changed = s.sql(
@@ -121,11 +271,12 @@ def settle(s, operation, result, cost, breach=False):
         if not changed.rowcount:
             raise RuntimeError("duplicate settlement")
         history.outcome(s, operation, result.get("error", "success"), evidence)
+        s.sql("DELETE FROM cohort_leases WHERE operation=?", (operation,))
         s.sql("UPDATE workflow SET lease=NULL,expiry=NULL WHERE lease=?", (operation,))
         return result
 
 
-def call(s, operation, provider, payload, key):
+def call(s, operation, provider, payload, key, *, campaign=None):
     inputs = s.put(payload)
     row = s.sql("SELECT * FROM model_calls WHERE id=?", (operation,)).fetchone()
     if row:
@@ -135,7 +286,14 @@ def call(s, operation, provider, payload, key):
             raise RuntimeError("unresolved dispatch, no automatic retry")
         return s.read(row["result"])
 
-    reserve(s, operation, inputs, provider)
+    while True:
+        try:
+            reserve(s, operation, inputs, provider, campaign=campaign)
+            break
+        except PeerReservation:
+            # No reservation or network request has occurred. Recheck pause,
+            # lease expiry, charges and caps in a new transaction.
+            time.sleep(0.2)
     result = {}
     cost = None if provider.bound else 0
     breach = False
@@ -163,12 +321,24 @@ def call(s, operation, provider, payload, key):
         if provider.bound and (
             usage["input_tokens"] > provider.input_limit
             or usage["output_tokens"] > provider.output_limit
+            or usage["input_tokens"] + usage["output_tokens"] > provider.context_limit
         ):
             breach = True
             raise ValueError("provider ceiling exceeded")
         (choice,) = data["choices"]
+        reason = choice.get("finish_reason")
+        if reason in (
+            "length",
+            "stop",
+            "content_filter",
+            "tool_calls",
+            "function_call",
+        ):
+            result["finish_reason"] = reason
+        else:
+            result["finish_reason"] = "unknown"
         if (
-            choice["finish_reason"] != "stop"
+            reason != "stop"
             or choice["message"].get("tool_calls")
             or not isinstance(choice["message"]["content"], str)
         ):
