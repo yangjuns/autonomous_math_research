@@ -591,6 +591,8 @@ The proof graph is acyclic. Each argument needs **all** its premises, while a cl
 
 ### Recovery decisions
 
+For loss of the local store, follow the [automatic backup and restore guide](BACKUP.md). Treat a restored ledger as potentially stale and block paid dispatch until reconciliation.
+
 | Condition | Automatic response |
 |---|---|
 | Expired lease with an unfinished attempt | Reconcile saved results and outstanding calls. If work was interrupted, append that outcome before starting a linked retry. |

@@ -97,6 +97,8 @@ The [campaign guide](RESEARCH.md#configure-recovery-and-local-sat-search) covers
 **Goal** — Run the selected configuration for 24 hours within approved limits. Depends on the Step 4 review. Covers design milestones 1b, 1c and 9.
 
 - [ ] Freeze the workload, monitoring interval, cost ceiling, stop conditions and fault schedule.
+- [x] Run [two-minute backups and restore drills](BACKUP.md). Recover stored SAT witnesses from GCS with paid dispatch disabled.
+- [ ] Measure worst-case cloud recovery point age and catch-up time during the 24-hour run.
 - [ ] Exercise a restart, an unavailable source and a deliberately stuck branch. Check that independent work continues where possible.
 - [ ] Audit checkpoint recovery, duplicate calls, outstanding charges, idle periods and every manual intervention.
 - [ ] Review the Workflow Evaluator's findings against the event log. Record proposed improvements and route workflow changes through owner approval.

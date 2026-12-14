@@ -184,6 +184,19 @@ def main():
                     )
             except (ValueError, TypeError, KeyError, RuntimeError, OSError) as exc:
                 parser.error(str(exc))
+            if (
+                args.command == "research"
+                and result["records"]
+                and not result["records"][-1].get("next")
+            ):
+                # An installed user path unit coalesces notifications during a capture.
+                # Backup downtime must never change a campaign's result.
+                try:
+                    request = Path.home() / ".local/share/math-research/request"
+                    if request.is_file():
+                        request.touch()
+                except OSError:
+                    pass
             print(json.dumps(result, indent=2, ensure_ascii=False))
             if (
                 args.command == "research"

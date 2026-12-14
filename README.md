@@ -1,6 +1,6 @@
 # Local mathematics lab
 
-The lab runs [autonomous research campaigns](RESEARCH.md) with a hosted director, proposer, challenger, reviewer and repair agent. A local controller checks SAT witnesses and Lean proofs, saves evidence and enforces spending limits. The [design](DESIGN.md) also describes later experiments. The scripted pilot below remains an offline calibration exercise. No background service is installed.
+The lab runs [autonomous research campaigns](RESEARCH.md) with a hosted director, proposer, challenger, reviewer and repair agent. A local controller checks SAT witnesses and Lean proofs, saves evidence and enforces spending limits. The [design](DESIGN.md) also describes later experiments. The scripted pilot below remains an offline calibration exercise. The optional [backup service](BACKUP.md) runs independently of research.
 
 ## Autonomous research
 
@@ -56,6 +56,8 @@ Use `apply-tool FILE` to record a transfer. Supply the exact version from `tools
 Research workers can return lists named `tools` and `applications` alongside ordinary or unfinished results. The controller supplies the target, attempt and visible versions, then saves both lists with the checkpoint. The director receives links to these records. Ordinary research packets use the obstacle in the job input or claim, with defaults for the scripted SAT questions. Blind and independent jobs receive no library context. Keep held-out trials in separate fresh roots. No model call or code execution is triggered by saving a tool.
 
 ## Recovery
+
+The [backup and restore guide](BACKUP.md) covers the two-minute user timer, encrypted GCS copies and weekly recovery drills. Check this host with `python3 backup.py status`. Restore into a new, paused tree with `python3 backup.py restore "$HOME/math-recovered"`.
 
 - `pause` blocks new leases. The current worker may finish. Use `resume` then `run` to continue.
 - Run drains ready work and exits. Restart it after a controller crash. It waits for an existing lease to expire, up to 15 minutes, then reuses any saved worker result. Each isolated subprocess has a 30-second timeout. The controller never starts a background supervisor.

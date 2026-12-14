@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import sqlite3
+import sys
 from collections import Counter
 from contextlib import closing
 from datetime import UTC, datetime
@@ -299,6 +300,22 @@ def main():
     uri = (args.root / "lab.db").resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
         data = report(Snapshot(args.root, db), args.cohort, args.close)
+    # Operational warnings stay out of archived scores and machine-readable output.
+    if (Path.home() / ".config/math-research/backup.json").is_file():
+        try:
+            import backup
+
+            config = backup.load(backup.CONFIG / "backup.json")
+            if args.root.resolve().is_relative_to(Path(config["source"]).resolve()):
+                state = backup.Backups(config).status()
+                for target in ("local", "cloud"):
+                    if state[target]["health"] != "ok":
+                        print(
+                            f"Warning: {target} backup {state[target]['health']}. Run python3 backup.py status.",
+                            file=sys.stderr,
+                        )
+        except (ImportError, OSError, ValueError, KeyError, TypeError):
+            print("Warning: backup status unavailable.", file=sys.stderr)
     print("\n".join(markdown(data)) if args.markdown else json.dumps(data, indent=2))
 
 
