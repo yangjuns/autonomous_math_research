@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P vs NP · 学界全景</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/atlas.css">
+<script defer src="/atlas.js"></script></head><body>
+<header><div class="wrap row">
+<!-- site navigation -->
+<a href="/research#tour">播放入门动画 ▶</a></div></header>
+<main class="wrap"><div class="row title"><h1>P vs NP 学术文献</h1><a href="#transfer">历史验证 ↓</a></div>
+<section id="library">
+<div class="atlasIntro">
+<div class="row"><h2 id="scope">正在读取文献…</h2><button data-view="index" id="indexCount">扩展题录</button></div>
+<p>选一个方向，从中文解读开始。卡片统计解读，一篇可归入多个方向。扩展题录包括计算复杂性领域的相邻工作，尚未逐篇核验。</p>
+<div class="shortcuts"><button data-view="github">GitHub 论文与证明</button><button data-view="openai">OpenAI 手稿与解读</button><button data-view="new">2026 年选读</button><button data-view="cover">直接用于本课题</button></div>
+<div id="routes"></div>
+</div>
+<div class="panel evidence" id="browse">
+<div class="row"><h2 id="lane">全部研究方向</h2><button id="allWork">查看全部</button></div>
+<p id="laneText"></p>
+<div class="filters"><input type="search" id="lookup" placeholder="搜题名、作者、方向或 arXiv 编号" aria-label="搜索当前方向"><select id="category" aria-label="文献分类"><option value="">全部类型</option><option value="notes">中文解读</option><option value="题录">仅题录</option></select><select id="period" aria-label="年份"><option value="">全部年份</option></select><span id="found" role="status"></span></div>
+<details class="indexInfo"><summary>收录范围与遗漏</summary><p id="indexNote"></p>
+<p>检索 arXiv 计算复杂性分类及 SAT、后门、覆盖数组、命中集和张量等专题。解读另参考大学论文库、会议、期刊与研究团队公开手稿。题录按首次提交年筛选，解读按所引成果年份。题名可能误匹配或漏掉同义词。</p>
+<p>未穷尽没有上传 arXiv 的论文、所有引用链及勘误。预印本和研究手稿按作者报告列出。<a href="/notes/reading">检索方法和阅读记录 ↗</a></p></details>
+<div id="papers"></div><button id="morePapers" hidden>再看 30 条</button>
+</div>
+</section>
+<details class="records-panel"><summary>本机历史验证与适用范围</summary>
+<section class="panel transfer" id="transfer">
+<div class="row"><h2>哪些方法经得起本机检验？</h2><a href="/research#results">看研究结果 →</a></div>
+<div class="chain">
+<div><b>命中集 · 固定选择</b><h3>5,164 条约束降到 1,140 条</h3><p>一批三元组共用一个变量，其余位置互不重叠。不选它就会超出预算。这样确定了四个必选变量，剩下五个相同的子问题只需解一次，最小值仍是 79。同一算例各测 10 次，复用后中位耗时从 375.5 降至 90.6 毫秒。</p><a href="/notes/flowers">核对实验与算法 ↗</a></div>
+<div><b>覆盖数组 · 五色筛选</b><h3>6,930 个候选缩到 60 个</h3><p>恰好要求 40 种条件中的 36 种时，新方法排除了更多不可能超过五倍的组合。对 60 种投影各构造一个例子，独立变量方案都得到 41 对 14，仍要检查共用变量的情况。</p><a href="/notes/guard-exact">看 201,376 组枚举 ↗</a></div>
+<div><b>概率方法 · 新上界</b><h3>从约 9.99985 降至 9.95</h3><p>用同一组回答处理部分变量，再计算多次查询的重叠。64 个区间已用有理数检查。这是宽度五模型的书面推导，尚未形式化。</p><a href="/notes/rounding3">查看完整推导 ↗</a></div>
+</div>
+<p class="small">OpenAI 的算术张量几何研究多维表中共享下标的成本。我们从相关的向日葵研究找到了可试验的结构，实际缩减依靠可直接检查的组合规则。<a href="/notes/tensor">哪些结论能用，哪些还不能用？ ↗</a></p>
+</section>
+</details>
+<footer><a href="https://www.claymath.org/millennium/p-vs-np/" target="_blank" rel="noreferrer">克雷数学研究所 · 问题仍未解决 ↗</a></footer></main></body></html>

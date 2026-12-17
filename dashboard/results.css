@@ -1,0 +1,126 @@
+h3{margin:0;font-size:17px;line-height:1.5}
+#impact{padding:0;overflow:hidden}
+.spotlight,.arguments{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);padding:clamp(20px,3vw,34px)}
+.spotlight{align-items:center;background:#10483e;color:white}
+.status{justify-content:flex-start;color:#a5efd3;flex-wrap:wrap}
+.status span{font-size:13px;border-left:1px solid #729f90;padding-left:12px}
+.spotlight h3{font-size:clamp(21px,2.15vw,27px);margin:13px 0 9px}
+.spotlight p{color:#d4eae3;line-height:1.85}
+.spotlight b{color:white;font-style:italic}
+figure{margin:0;text-align:center;font-size:13px;color:#d4eae3}
+.formula{color:white;font:600 clamp(17px,2.25vw,28px)/1.5 Georgia,serif;margin:6px 0 41px}
+.scale{height:42px;margin:0 5%;border-top:2px solid #6c988e;position:relative}
+.interval{position:absolute;left:17.34%;right:15%;height:6px;background:#8fe4c0;top:-4px}
+.interval span{position:absolute;bottom:12px;color:#a5efd3;font-weight:600;font-size:16px;transform:translateX(-50%)}
+.interval span:first-child{left:0}
+.interval span:last-child{left:100%}
+.interval span:after{content:"";position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);border-radius:50%;width:10px;height:10px;border:2px solid #10483e;background:#a5efd3}
+.ticks{display:flex;justify-content:space-between}
+.ticks span{display:grid;justify-content:center;width:0}
+.ticks span:before{content:"";height:5px;width:1px;background:#6c988e;justify-self:center;margin-bottom:3px}
+.arguments article{display:flex;flex-direction:column;align-items:flex-start}
+.arguments article>a{margin-top:auto}
+.review a{white-space:nowrap}
+.arguments p,.studies p{font-size:14px;line-height:1.8;color:#465f58;margin:8px 0 11px}
+.review{border-top:1px solid var(--line);padding:16px clamp(20px,3vw,34px);background:#f8fbfa;font-size:14px;color:#48625b}
+.review p+p{margin-top:5px}
+.section-title{margin:26px 0 14px;font-size:20px}
+.studies{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.studies article{display:flex;flex-direction:column;padding:clamp(16px,2vw,24px)}
+.category{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:8px}
+.finding,table{margin:18px 0 9px;color:var(--muted);font-size:13px}
+.finding strong{font-size:28px;color:var(--accent);display:block;margin-bottom:3px}
+.studies p+p{margin-top:0}
+.studies .links{margin-top:auto;gap:14px;padding-top:14px}
+table{border-collapse:collapse}
+th{text-align:left;font-weight:500}
+td{text-align:center;padding:2px;font-size:15px}
+tr:last-child td{color:var(--accent);font-weight:700;font-size:18px}
+@media(max-width:940px){
+  .studies{grid-template-columns:1fr 1fr}
+  .studies article:first-child{grid-column:1/-1}
+  table{max-width:430px}
+}
+@media(max-width:760px){
+  .spotlight,.arguments,.studies{grid-template-columns:1fr}
+  .arguments article+article{border-top:1px solid var(--line);padding-top:20px}
+  .spotlight h3,.section-title{font-size:19px}
+  .formula{font-size:clamp(15px,4.65vw,26px);letter-spacing:-.25px}
+  .title .muted,figure,.status span,header .wrap>a:last-child{font-size:12px}
+  .title{flex-wrap:wrap}
+  .status{gap:10px}
+  .status span{padding-left:10px}
+}
+
+.publication{padding:clamp(20px,3vw,34px)}
+.publication .row{flex-wrap:wrap;gap:6px 16px;color:var(--accent)}
+.publication .row span{font-size:13px;color:#506962}
+.publication h3{font:600 clamp(21px,2.3vw,30px)/1.24 Georgia,serif;max-width:830px;margin:14px 0 10px}
+.publication p{max-width:900px;line-height:1.8;color:#465f58}
+.impact-rating{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;margin-top:18px;padding:16px 22px;border-radius:10px;background:#f2f7f5;font-size:14px}
+.impact-score{align-self:start;text-align:center;padding-right:24px;border-right:1px solid #d5e4dd;color:#48635b}
+.impact-score strong{font-size:36px;color:var(--ink)}
+.impact-reason h4{font-size:16px;margin:0 0 4px}
+.impact-reason details{border:0}
+.impact-reason summary{color:var(--accent);min-height:0;padding:7px 0 0}
+.impact-reason summary:hover{text-decoration:underline}
+.impact-reason dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0;padding-top:12px;border-top:1px solid #d5e4dd}
+.impact-reason dt{color:#48635b;font-size:13px}
+.impact-reason dd{margin:0;font-size:16px;font-weight:600}
+.impact-reason details p{margin:6px 0 0}
+@media(max-width:650px){
+  .impact-rating{grid-template-columns:1fr;gap:10px;padding:12px 15px}
+  .impact-score{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:0 0 8px;border:0;border-bottom:1px solid #d5e4dd}
+  .impact-score strong{font-size:28px}
+  .impact-reason dl{grid-template-columns:repeat(2,1fr)}
+}
+.paper-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;margin-top:20px}
+.paper-links a:first-child{padding:9px 16px;background:#116659;border-radius:8px;color:white}
+@media(max-width:540px){.paper-links{gap:12px 16px}.paper-links a{font-size:13px}.publication h3{overflow-wrap:anywhere}}
+.publication-index{padding:20px clamp(20px,3vw,34px);background:#10483e;color:white}
+.publication-index .row{flex-wrap:wrap;gap:12px}
+.publication-index .collection-link{display:grid;place-items:center;min-height:44px;padding:8px 16px;border-radius:8px;background:#a5efd3;color:#10483e}
+@media(max-width:650px){.publication-index{padding:14px}.publication-index .collection-link{min-height:36px;padding:6px 12px}.publication-index h2{font-size:16px}.publication-index p{font-size:13px}.publication-index .links a{font-size:13px}}
+.publication-index p{font-size:14px;color:#d4eae3;margin:6px 0 12px}
+.publication-index .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px 12px;border-color:#ffffff38;padding-top:12px}
+@media(max-width:650px){.publication-index .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 6px}}
+.publication-index a{color:#a5efd3}
+.publication+.publication{border-top:1px solid var(--line)}
+.publication{scroll-margin-top:12px}
+
+#research-updates{margin:18px 0;padding:20px clamp(20px,3vw,34px);overflow-wrap:anywhere}
+#research-updates .row{flex-wrap:wrap;gap:4px 16px}
+.updates-links{display:flex;gap:12px;margin-right:auto}
+#research-updates .muted{color:#526d65}
+#updates-status.error{color:#904a19}
+.updates-grid{display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:clamp(22px,4vw,50px);align-items:start}
+.updates-grid:not(:has(#updates-focus:not([hidden]))) {grid-template-columns:1fr}
+.timeline{list-style:none;padding:0;margin:18px 0 0}
+.timeline li{position:relative;padding:0 0 16px 23px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li:not(:last-child)::before{content:"";position:absolute;top:10px;bottom:-10px;left:5px;border-left:1px solid #c4dcd3}
+.timeline li::after{content:"";position:absolute;top:6px;left:1px;width:6px;height:6px;background:white;border:2px solid #8cb9aa;border-radius:50%}
+#recent-updates li:first-child::after{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px #e1f3eb}
+.timeline li>div{display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap;font-size:13px;color:#57716b}
+.timeline span{color:var(--accent);font-weight:600}
+.timeline h3{margin:2px 0;font-size:16px}
+.updates-grid p{margin:0;font-size:14px;line-height:1.7;color:#465f58}
+.timeline a{display:inline-block;font-size:13px}
+#older-updates{border:0;margin:6px 0 -8px 23px}
+#older-updates summary{width:fit-content;min-height:42px;font-size:14px;padding:6px 0;color:var(--accent)}
+#older-updates .timeline{margin:6px 0 8px -23px}
+#updates-focus{margin-top:18px;background:#edf6f2;padding:18px 20px;border-radius:12px}
+#updates-focus h3{font-size:14px;color:var(--accent);margin-bottom:6px}
+#updates-focus p:first-of-type{color:var(--ink);font-size:16px;font-weight:600}
+#updates-focus h4{margin:15px 0 4px;border-top:1px solid #d2e5db;padding-top:13px;font-size:14px}
+#updates-focus a{display:inline-block;margin-top:14px}
+@media(max-width:800px){
+  #research-updates{padding:16px;margin:12px 0}
+  #research-updates .muted{font-size:12px}
+  .updates-grid{display:block}
+  .timeline h3,#updates-focus p:first-of-type{font-size:15px}
+  .timeline li>div{font-size:12px}
+  #updates-focus{padding:14px}
+}
+.publication-index .links a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:5px}
+@media print{#impact .publication[hidden]{display:block}}

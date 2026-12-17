@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P vs NP · 最终证明进度</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/funding.css"><script defer src="/funding.js"></script><script defer src="/proof.js"></script><script defer src="/sync.js"></script>
+</head>
+<body class="proof-page">
+<header><div class="wrap row">
+<!-- site navigation -->
+<div class="sync"><span id="connection" role="status">正在连接</span><button id="refresh" title="立即刷新" aria-label="立即刷新"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div class="row title" id="roadmap"><h1>P vs NP 最终证明</h1><span class="muted" id="review-date">{{review-date}}</span></div>
+<section class="panel totals" aria-label="全所累计费用与已批预算">
+<div class="grand-total">累计费用（估算）<strong id="instituteTotal">{{instituteTotal}}</strong></div>
+<div>累计登记 API<b id="spentAll">{{spentAll}}</b></div>
+<div>云机估算<strong id="vmCost">{{vmCost}}</strong></div>
+<div>云备份估算<strong id="backupCost">{{backupCost}}</strong></div>
+<div class="limits">
+<span>未结算预留 <b id="heldAll">{{heldAll}}</b></span>
+<span>最近获批上限 <b id="approvedCap">{{approvedCap}}</b></span>
+<span>该批已登记 <b id="batchSpent">{{batchSpent}}</b></span>
+<a href="#ledger">展开费用明细 ↓</a>
+</div>
+
+</section>
+<section class="panel" id="overview" aria-label="最终证明进度与预算">
+<section id="forecast" aria-labelledby="forecast-title">
+<div class="forecast-head">
+<h2 id="forecast-title">证明进度与估算</h2><span class="forecast-source">预估部</span>
+<span id="forecast-basis">{{forecast-basis}}</span>
+</div>
+<div class="kpis">
+<div><div class="overline">当前证明进度</div><strong id="proof-progress">{{proof-progress}}</strong></div>
+<div><div class="overline" id="time-label">{{time-label}}</div><strong id="proof-days">{{proof-days}}</strong></div>
+<div><div class="overline" id="cost-label">{{cost-label}}</div><strong id="proof-cost">{{proof-cost}}</strong></div>
+</div>
+<div class="remaining" aria-live="polite">
+<div><span id="remaining-label">{{remaining-label}}</span><strong id="remaining-time">{{remaining-time}}</strong></div>
+<div><span id="budget-label">{{budget-label}}</span><strong id="remaining-cost">{{remaining-cost}}</strong></div>
+</div>
+<section id="speedometer" aria-labelledby="speed-title">
+<div class="dial" aria-hidden="true">
+<svg viewBox="0 0 288 156" aria-hidden="true" focusable="false">
+<g fill="none" stroke-width="12">
+<path d="M40 140a104 104 0 0 1 208 0" stroke="#d7e8e2"/>
+<path d="M144 36a104 104 0 0 1 104 104" stroke="#71c6ae"/>
+<path d="M40 140a104 104 0 0 1 208 0" pathLength="24" stroke="#fff" stroke-dasharray=".16 .84" stroke-dashoffset=".08"/>
+</g>
+<g stroke="#516f67" stroke-width="3">
+<path d="M34 140h14M66.2 62.2l10 10M211.8 72.2l10-10M240 140h14"/>
+<path d="M144 27v22" stroke="#087463" stroke-width="5"/>
+</g>
+<g text-anchor="middle" fill="#526d65" font-size="15" font-weight="600">
+<text x="16" y="145">0</text><text x="54" y="54">30</text>
+<text x="144" y="20" fill="#087463" font-size="22" font-weight="750">60</text>
+<text x="234" y="54">90</text><text x="272" y="145">120</text>
+</g>
+<g transform="translate(144 140)">
+<path id="speed-needle" style="transform:rotate({{speed-angle}}deg)" d="M-6 0L0-105 6 0Z" fill="#d86023"/>
+<circle id="sync-ring" r="12" fill="none" stroke="#087463" stroke-width="2" opacity="0"/>
+<circle r="11" fill="#18483f"/><circle r="4" fill="white"/>
+</g>
+</svg>
+
+</div>
+<div class="proof-speed">
+<h3 id="speed-title">最终证明速度</h3>
+<strong aria-live="polite" id="proof-speed">{{proof-speed}}</strong>
+</div>
+<div class="speed-context">
+<p id="daily-pace">{{daily-pace}}</p>
+<p class="speed-sync"><span id="proof-sync">正在同步复核记录</span></p>
+</div>
+</section>
+<details id="review-evidence"><summary>复核依据与估算方法</summary>
+<div class="inside">
+<p id="proof-finding">{{proof-finding}}</p>
+<p>速度分 <strong id="speed-value">{{speed-value}}</strong></p>
+<p id="proof-speed-note">{{proof-speed-note}}</p>
+<p><span id="elapsed-proof">{{elapsed-proof}}</span> · <span id="observed-cost">{{observed-cost}}</span></p>
+<p id="pace-note">{{pace-note}}</p>
+</div></details>
+</section>
+<details id="six-months" class="sprint">
+<summary id="target-title">{{target-title}}</summary>
+<p id="target-pace">{{target-pace}}</p>
+</details>
+<section class="spending" id="budget" aria-label="待审批预算" hidden>
+<p id="approval-count" role="status"></p>
+<p id="decisionState" role="status"></p>
+<section id="proposal" aria-label="预算审批" hidden>
+<div class="plan"><span>新预算待审批</span><h2 id="planTitle"></h2></div>
+<div class="forecast"><div>预计花费<b id="estimate"></b></div><div>申请上限<b id="ceiling"></b></div></div>
+<p id="decisionNote" role="status"></p>
+<div class="decisionActions"><button class="solid" id="yes">通过并启动</button><button id="no">拒绝</button></div>
+<details class="requestScope"><summary>查看问题、发送内容和费用依据</summary>
+<p id="disclosure"></p>
+<div class="links"></div>
+<ol id="questions"></ol>
+<p id="estimateBasis"></p>
+<p id="reserveReason"></p><p id="fingerprint"></p>
+</details>
+</section>
+<section id="cloud-proposal" aria-label="云计算预算审批" hidden>
+<div class="plan"><span>新预算待审批</span><h2 id="cloud-title">云计算费用</h2></div>
+<div class="forecast"><div>预计费用（另计）<b id="cloud-cost"></b></div><div id="cloud-limit" hidden>申请上限<b id="cloud-cap"></b></div><div>最长运行时间<b id="cloud-time"></b></div></div>
+<p>通过后立即启动一次付费计算，按实际用时计费，可能超过估价。</p>
+<div class="decisionActions" id="cloud-actions"><button class="solid" id="cloud-yes">通过并启动</button><button id="cloud-no">拒绝</button></div>
+<details class="requestScope"><summary>查看用途、配置和计费依据</summary>
+<p id="cloud-summary"></p>
+<p id="cloud-config"></p>
+<p id="cloud-pricing"></p>
+<p id="cloud-scope"></p>
+<p>本机取回结果后复核，并尝试提前删除主机。到期由云平台删除主机和启动盘。删除可能延迟，实际费用按云账单计算，可能超过估价和申请上限。</p>
+<p><a id="cloud-source" target="_blank" rel="noreferrer">查看待发送的完整程序 ↗</a> · <a href="https://cloud.google.com/products/compute/pricing/general-purpose" target="_blank" rel="noreferrer">云主机计价 ↗</a></p>
+</details>
+</section>
+<p id="cloud-receipt" role="status"></p>
+</section>
+<details id="ledger"><summary>费用明细与审批记录</summary><div class="inside">
+<h3>全所累计费用（估算）</h3>
+<p id="instituteBreakdown"></p>
+<div class="cost-note"><span id="usageNote">{{usageNote}}</span> 预留与审批上限未计入。</div>
+<p>若未结算请求全部按预留上限扣费，合计约 <b id="instituteExposure">—</b>。这是含预留的情景估算。各项按原始金额相加后取整到美分。</p>
+<p>未接入最终账单。未分摊的订阅、本机电费、硬件折旧和缺少用量或单价的其他费用未计入。实际扣费可能受免费额度、折扣和税费影响。</p>
+<h3>云备份</h3>
+<p id="backupBreakdown"></p>
+<p>按研究所备份桶成功请求和传输量，以 <a href="https://cloud.google.com/storage/pricing" target="_blank" rel="noreferrer">Google Cloud 美国多区域标准存储标价 ↗</a> 估算。出站流量按普通互联网传输计，容量按写入时间估算。用量每 30 分钟查询一次，监控数据可能延迟。</p>
+<h3>API 登记费用与预留</h3>
+<table><thead><tr><th>实验</th><th>已知费用</th><th>预留</th></tr></thead><tbody id="costRows"></tbody></table>
+<p>API 含预留合计 <b id="totalExposure">—</b>。仅已登记的 API 费用用于证明进度区的费用估算。</p>
+<p>Step 4 已评分 <b id="stepDone">—</b>，已知费用 <b id="spentStep">—</b>，含预留占用 <b id="capUsed">—</b> / $150。<a href="/research#experiments">查看分组明细 ↓</a></p>
+<p id="resumedCost" hidden></p>
+<h3>逐笔审批记录</h3>
+<p id="approvedHistory"></p>
+<p id="cloudEstimate"></p>
+<p id="originSummary"></p>
+<table id="batchTable"><thead><tr><th>项目与审批人 · 洛杉矶时间</th><th>审批上限</th><th>登记或估算</th></tr></thead><tbody id="batchRows"></tbody></table>
+<p>单笔上限低于 1,000 美元的有效申请按授权自动审批。上限仅适用于对应批次。以上明细已含在各自合计中。</p>
+</div></details>
+</section>
+<footer class="row"><span>进度按证明材料复核更新 · 费用账本每 5 秒同步</span><a href="https://www.claymath.org/millennium/p-vs-np/" target="_blank" rel="noreferrer">克雷数学研究所 · 问题原文 ↗</a></footer>
+</main></body></html>

@@ -153,7 +153,9 @@ class Provider:
             conn.request("POST", base + "/chat/completions", encode(payload), headers)
             response = conn.getresponse()
             if response.status != 200:
-                raise HTTPStatusError(response.status)
+                raise HTTPStatusError(
+                    response.status, response.getheader("Retry-After")
+                )
             data = response.read(2**20 + 1)
             if len(data) > 2**20:
                 raise ValueError("oversized response")
@@ -194,6 +196,14 @@ class Provider:
 
 
 class HTTPStatusError(OSError):
-    def __init__(self, status):
+    def __init__(self, status, retry_after=None):
         super().__init__(f"HTTP {status}")
         self.status = status
+        self.retry_seconds = (
+            int(retry_after)
+            if isinstance(retry_after, str)
+            and len(retry_after) <= 6
+            and retry_after.isascii()
+            and retry_after.isdigit()
+            else None
+        )

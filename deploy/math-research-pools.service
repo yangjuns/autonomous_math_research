@@ -1,0 +1,19 @@
+[Unit]
+Description=Independent P vs NP proposal, screening, research and review pools
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -u -m tools.research_dispatch --serve
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=960
+KillMode=mixed
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the supervised math research shift without reopening approvals
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -m tools.night_guard
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=45

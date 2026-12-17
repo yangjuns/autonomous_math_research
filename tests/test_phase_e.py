@@ -202,6 +202,8 @@ class PhaseE(CampaignFixture):
         model_calls.settle(self.s, "1", {}, 1)
         reserve(8)
         self.assertEqual(model_calls.balance(self.s)["reserved_nusd"], 3500)
-        invalid = self.s.put({"workers": 9, "plans": plans})
+        invalid = self.s.put(
+            {"workers": model_calls.MAX_COHORT_WORKERS + 1, "plans": plans}
+        )
         with self.assertRaises(ValueError):
             model_calls.cohort_limit(self.s, invalid, "0")

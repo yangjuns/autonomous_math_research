@@ -1,0 +1,10 @@
+[Unit]
+Description=Overnight receipt and allowance checks through the one-day oversight shift
+[Timer]
+OnCalendar=2026-12-16 *:00/5:00 America/Los_Angeles
+OnCalendar=2026-12-17 00..01:00/5:00 America/Los_Angeles
+OnCalendar=2026-12-17 02:00,05,10,15:00 America/Los_Angeles
+AccuracySec=3s
+Persistent=true
+[Install]
+WantedBy=timers.target

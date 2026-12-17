@@ -1,0 +1,13 @@
+[Unit]
+Description=Run a disposable verifier for new approved Lean work only
+ConditionPathExists=%h/math_research/.lab/cloud-trial/lean-on-demand.json
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+Environment=CLOUDSDK_CORE_DISABLE_PROMPTS=1
+Environment=MATH_LEAN_REFILL_SERVICE=1
+ExecStart=/usr/bin/python3 -B -m tools.lean_queue_refill refill
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=850

@@ -10,6 +10,7 @@ from .store import digest, encode
 def policy(enabled):
     return {
         "checker": "sat-replay-v1",
+        "reuse": "same-plan measurements, fresh violation replay",
         "generator": "shared-v1" if enabled else None,
         "order": "prior witnesses, previous measurements, hosted challenge, width/positive/negative",
         "slots_per_turn": 144,
@@ -92,7 +93,7 @@ def _worker(policy, clauses, bound):
     return parse(proc.stdout)
 
 
-def _measure(s, policy, operation, candidate, clauses, bound, replay_check):
+def _measure(s, policy, operation, candidate, clauses, bound, replay_check, prior=None):
     # Debit before launch. An interrupted slot remains spent, while completed
     # candidates survive restart with their exact replay result.
     with s.transaction():
@@ -117,7 +118,14 @@ def _measure(s, policy, operation, candidate, clauses, bound, replay_check):
     # Larger certificates are replayed inside the resource-limited worker.
     small = len(sat.variables(clauses)) <= 8
     try:
-        result = _worker(policy, clauses, None if small else bound)
+        # Only b, h and the tree are independent of the current inequality.
+        # Keep expensive replays inside the resource-limited checker.
+        if prior and (
+            small or not bound or bound[1] * prior["b"] <= bound[0] * prior["h"]
+        ):
+            result = {"b": prior["b"], "h": prior["h"], "tree": s.read(prior["tree"])}
+        else:
+            result = _worker(policy, clauses, None if small else bound)
         if small and bound and "failure" not in result:
             replay_check(clauses, result, bound)
     except subprocess.TimeoutExpired:
@@ -175,10 +183,26 @@ def check(s, manifest, records, record, replay_check):
         "status": "complete",
     }
     checks = record["measurements"] = []
+    # The plan digest pins the controller code and evidence policy. Never
+    # reuse results from a continuation prefix or a different cohort arm.
+    prior = {
+        m["id"]: m
+        for r in records
+        if r["plan"] == record["plan"] and not r.get("failed")
+        for m in r.get("measurements", [])
+        if m["checker"] == policy["checker"] and digest(encode(m["clauses"])) == m["id"]
+    }
     for clauses, (source, claims) in candidates.items():
         candidate = digest(encode(clauses))
         result = _measure(
-            s, policy, record["operation"], candidate, clauses, bound, replay_check
+            s,
+            policy,
+            record["operation"],
+            candidate,
+            clauses,
+            bound,
+            replay_check,
+            prior.get(candidate),
         )
         if "failure" in result:
             coverage.update(status="incomplete", failed_candidate=candidate)

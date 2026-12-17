@@ -1,0 +1,8 @@
+[Unit]
+Description=Review institute activity and unresolved bottlenecks every two minutes
+[Timer]
+OnCalendar=*-*-* *:00/2:25 America/Los_Angeles
+Persistent=true
+AccuracySec=1s
+[Install]
+WantedBy=timers.target

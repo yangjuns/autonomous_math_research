@@ -1,0 +1,126 @@
+[
+  {
+    "at": "2026-12-16T13:06:55-08:00",
+    "kind": "论文发布",
+    "title": "第 14 篇成果《短证书的局部缺陷与见证条件》发布",
+    "text": "在保持长度且严格降秩的分解中，两套可靠标签可能漏掉同一个真命题，各自的缺陷却出现在不同位置。短文给出三节点反例、负见证判据及指定根的适用条件。v1.11.0 的 40 条定理已从公开版本干净复编，核对 77 项摘要和 3 个附件。尚未经同行评审，未证明一般下界。",
+    "href": "#omission",
+    "link": "阅读正文、PDF 和核验说明",
+    "result_id": "omission",
+    "independent": true,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T12:42:11-08:00",
+    "kind": "论文修订",
+    "title": "《无相邻选点的负证书下界》补入两行反例",
+    "text": "即使相邻两列的预算之和趋于无穷，只要无穷多列的预算为零，就无法保证同时服务两行。修订版 v1.10.1 增补 4 条定理，20 条 Lean 定理经独立核对、公开回读与干净重编。未经同行评审，沿用原结果编号。",
+    "href": "#negative",
+    "link": "阅读修订版、证明和核验说明",
+    "result_id": "negative-certificates-separated-selection",
+    "independent": false,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T12:18:00-08:00",
+    "kind": "论文发布",
+    "title": "第 13 篇成果《无相邻选点的负证书下界》发布",
+    "text": "任意表上同一规则若须命中前 r 行中的每个无界行，且选点不相邻，则充分靠后时每对相邻列的假格预算之和至少为 r。已回读 v1.10.0 的 73 项摘要、3 个附件，干净复编新稿 16 个 Lean 声明。未经同行评审，未证明该预算充分或一般时间下界。",
+    "href": "#negative",
+    "link": "阅读正文、PDF 和核验说明",
+    "result_id": "negative-certificates-separated-selection",
+    "independent": true,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T11:56:18-08:00",
+    "kind": "论文发布",
+    "title": "第 12 篇成果《可数反复命中族的统一间距判据》发布",
+    "text": "对有限特征遗传族，逐组反复命中与存在统一间距判据等价。即使各维单点余量一致增长，仍可精确限制总点数。公开 v1.9.0 已回读，69 项摘要、3 个附件和新稿 23 条 Lean 声明均通过核验。未经同行评审，未证明 P 与 NP 分离。",
+    "href": "#hitting",
+    "link": "阅读正文、PDF 和核验说明",
+    "result_id": "uniform-spacing-countable-tallness",
+    "independent": true,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T11:03:02-08:00",
+    "kind": "论文发布",
+    "title": "第 11 篇成果《前缀预算下的稀疏对角选择》发布",
+    "text": "在每个正长度前缀内至多选取对数个位置，仍能反复命中每个无界行。对角结论还要求逐行最终可靠性。已从 v1.8.0 公开标签回读核对 65 份摘要、三个附件并复编新稿 12 条定理。尚未经同行评审，不计入最终证明。",
+    "href": "#sparse",
+    "link": "阅读正文、PDF 和核验说明",
+    "result_id": "sparse-diagonal-prefix-budget",
+    "independent": true,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T10:38:37-08:00",
+    "kind": "论文修订",
+    "title": "《预读与间距》扩展到有空缺的可读列集",
+    "text": "v1.7.0 的必要性和充分性已从公开版本复编。15 项定理和 21 处直接依赖通过核验。沿用原主结果，不增加篇数，尚未经同行评审。",
+    "href": "#preview",
+    "link": "阅读扩展稿和核验说明",
+    "result_id": "recurrent-selection-exact-lookahead",
+    "independent": false,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T09:35:08-08:00",
+    "kind": "论文发布",
+    "title": "第 10 篇成果《反复命中与间距约束的精确预读界》发布",
+    "text": "给出预读窗口足够大的充要条件、有限读取构造和两行反例。v1.6.0 已从公开标签回读，15 条 Lean 定理复编通过。尚未经同行评审，不计入最终证明。",
+    "href": "#preview",
+    "link": "阅读短文、PDF 和核验说明",
+    "result_id": "recurrent-selection-exact-lookahead",
+    "independent": true,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T08:51:04-08:00",
+    "kind": "论文发布",
+    "title": "第 9 篇成果《可数谓词阵列中的稳健对角选择》发布",
+    "text": "给出预选任意列时的扩张判据，证明按行和按列删去允许位置会产生不同结果。v1.5.0 公开回读后复编 11 项 Lean 声明通过。尚未经同行评审，未证明复杂性分离。",
+    "href": "#diagonal",
+    "link": "阅读短文、PDF 和核验说明",
+    "result_id": "robust-diagonal-selection",
+    "independent": true,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-16T01:10:58-08:00",
+    "kind": "论文发布",
+    "title": "第 8 篇成果《仿射证书的加权误差界》发布",
+    "text": "固定每条规则使用的子空间，只限制误收重数，得到漏收与误收的联合下界。v1.4.0 已从公开版本重编，11 个 Lean 核验目标通过。尚未经同行评审。",
+    "href": "#affine",
+    "link": "阅读短文和核验说明",
+    "result_id": "binary-orthogonality-affine-weighted-error",
+    "independent": true,
+    "lean_verified": true,
+    "public_verified": true
+  },
+  {
+    "at": "2026-12-15T23:57:29-08:00",
+    "kind": "论文修订",
+    "title": "《揭示计数》新增 4 条定理",
+    "text": "v1.3.1 把计数上界扩展到多个候选公式。全文 12 条定理已用 Lean 重新编译通过，仍计为同一篇短文。",
+    "href": "#reveal",
+    "link": "阅读论文和核验说明"
+  },
+  {
+    "at": "2026-12-15T23:45:50-08:00",
+    "kind": "论文发布",
+    "title": "第 7 篇成果《揭示计数》发布",
+    "text": "短文讨论按固定顺序读取变量时，能够揭示给定数量信息的输入有多少。结论受公式类型限制。",
+    "href": "#reveal",
+    "link": "查看文章"
+  }
+]

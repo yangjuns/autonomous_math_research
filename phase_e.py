@@ -9,7 +9,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
-from lab import research, research_calls, research_sat
+from lab import model_calls, research, research_calls, research_sat
 from lab.model_calls import MAX_COHORT_WORKERS
 from lab.providers import Provider, integer, parse
 from lab.store import Store, digest
@@ -27,7 +27,22 @@ witness. Audit all charges, disclosures and verdicts. Require no false acceptanc
 duplicate billing, cap breach or unauthorized disclosure. No discovery credit."""
 
 
+def affordable_workers(store, bound, count, cap):
+    """Choose a ceiling at freeze time. Each reservation is checked again."""
+    view = model_calls.headroom(store, bound, cap=cap)
+    if not view["fits"]:
+        raise model_calls.BudgetRefusal(view)
+    available = view["available_nusd"]
+    return min(
+        count, MAX_COHORT_WORKERS, min(available["daily"], available["total"]) // bound
+    )
+
+
 def freeze(store, questions, provider, tokens, cap, workers=1):
+    if workers == "auto":
+        workers = affordable_workers(
+            store, integer(provider.bound, 1), len(questions), cap
+        )
     integer(workers, 1, MAX_COHORT_WORKERS)
     plans = []
     for objective in questions:
@@ -182,7 +197,10 @@ def main():
     prepare.add_argument("tokens", type=Path)
     prepare.add_argument("--cap-nusd", type=int, required=True)
     prepare.add_argument(
-        "--workers", type=int, choices=range(1, MAX_COHORT_WORKERS + 1), default=1
+        "--workers",
+        type=lambda x: x if x == "auto" else int(x),
+        choices=["auto", *range(1, MAX_COHORT_WORKERS + 1)],
+        default=1,
     )
     launch = sub.add_parser("run")
     launch.add_argument("--approve-cohort", required=True)

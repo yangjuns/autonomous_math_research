@@ -4,10 +4,12 @@ import http.client
 import time
 from dataclasses import dataclass
 
-from . import history
+from . import history, shift
 from .providers import HTTPStatusError, integer, parse
 
-MAX_COHORT_WORKERS = 8
+MAX_COHORT_WORKERS = 32
+MAX_INDEPENDENT_WORKERS = 120
+INDEPENDENT_BATCH = "independent one-turn research v1"
 
 
 def balance(s):
@@ -118,6 +120,7 @@ class BudgetRefusal(PermissionError):
 def admit(s, bound, campaign=None):
     if not bound:
         return
+    shift.check_api(s.root, bound)
     view = headroom(
         s,
         bound,
@@ -139,9 +142,11 @@ def campaign_cost(s, plan):
     ).fetchone()[0]
 
 
-def cohort_limit(s, key, plan):
+def cohort_limit(s, key, plan, role=None):
     frozen = s.read(key)
-    workers = integer(frozen.get("workers"), 2, MAX_COHORT_WORKERS)
+    independent = role == "independent" and frozen.get("purpose") == INDEPENDENT_BATCH
+    ceiling = MAX_INDEPENDENT_WORKERS if independent else MAX_COHORT_WORKERS
+    workers = integer(frozen.get("workers"), 1, ceiling)
     if plan not in {c["plan"] for c in frozen["plans"]}:
         raise PermissionError("plan outside approved parallel cohort")
     return workers
@@ -149,6 +154,38 @@ def cohort_limit(s, key, plan):
 
 class PeerReservation(Exception):
     """A live, same-cohort reservation temporarily consumes shared headroom."""
+
+
+def _adjust_slots(s, cohort, result):
+    """Called inside settlement, so every process sees the same throttle."""
+    row = s.sql("SELECT * FROM cohort_throttle WHERE cohort=?", (cohort,)).fetchone()
+    status = result.get("http_status")
+    if not row and status not in (401, 402, 403, 429, 503):
+        return
+    ceiling = s.read(cohort)["workers"]
+    slots, resume, successes, blocked = tuple(row)[1:] if row else (ceiling, 0, 0, None)
+    now = s.clock()
+    if blocked:
+        return
+    if status in (401, 402, 403):
+        blocked = status
+    elif status in (429, 503):
+        # Simultaneous rejections from a single burst count as one decrease.
+        if now >= resume:
+            slots = max(1, slots // 2)
+        resume = max(resume, now + max(1, result.get("retry_seconds", 30)))
+        successes = 0
+    elif now >= resume and "error" not in result and slots < ceiling:
+        successes += 1
+        if successes >= slots:
+            slots += 1
+            successes = 0
+    else:
+        return
+    s.sql(
+        "INSERT OR REPLACE INTO cohort_throttle VALUES(?,?,?,?,?)",
+        (cohort, slots, resume, successes, blocked),
+    )
 
 
 def reserve(s, operation, inputs, provider, *, campaign=None):
@@ -164,11 +201,22 @@ def reserve(s, operation, inputs, provider, *, campaign=None):
             raise RuntimeError("lab slot occupied")
         cohort = campaign.cohort if campaign else None
         peers = history.active_cohort(s, s.clock())
-        limit = cohort_limit(s, cohort, campaign.plan) if cohort else 1
+        limit = cohort_limit(s, cohort, campaign.plan, campaign.role) if cohort else 1
         if len(peers) >= limit or any(
             row["cohort"] != cohort or row["plan"] == campaign.plan for row in peers
         ):
             raise RuntimeError("lab slot occupied")
+        if cohort:
+            gate = s.sql(
+                "SELECT * FROM cohort_throttle WHERE cohort=?", (cohort,)
+            ).fetchone()
+            if gate:
+                if gate["blocked_http"]:
+                    raise PermissionError(
+                        f"cohort blocked by HTTP {gate['blocked_http']}"
+                    )
+                if gate["resume_at"] > s.clock() or len(peers) >= gate["slots"]:
+                    raise PeerReservation
         try:
             admit(s, provider.bound, campaign)
         except BudgetRefusal as exc:
@@ -253,7 +301,7 @@ def settle(s, operation, result, cost, breach=False):
     with s.transaction():
         live = history.config(s)
         peer = s.sql(
-            "SELECT expiry FROM cohort_leases WHERE operation=?", (operation,)
+            "SELECT expiry,cohort FROM cohort_leases WHERE operation=?", (operation,)
         ).fetchone()
         valid = (
             peer[0] > s.clock()
@@ -271,6 +319,8 @@ def settle(s, operation, result, cost, breach=False):
         if not changed.rowcount:
             raise RuntimeError("duplicate settlement")
         history.outcome(s, operation, result.get("error", "success"), evidence)
+        if peer:
+            _adjust_slots(s, peer["cohort"], result)
         s.sql("DELETE FROM cohort_leases WHERE operation=?", (operation,))
         s.sql("UPDATE workflow SET lease=NULL,expiry=NULL WHERE lease=?", (operation,))
         return result
@@ -348,6 +398,8 @@ def call(s, operation, provider, payload, key, *, campaign=None):
         result["error"] = "timeout"
     except HTTPStatusError as exc:
         result.update(error="failed", http_status=exc.status)
+        if exc.status in (429, 503) and exc.retry_seconds is not None:
+            result["retry_seconds"] = exc.retry_seconds
     except (
         OSError,
         http.client.HTTPException,

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check public research references every five minutes
+
+[Timer]
+OnStartupSec=10s
+OnUnitInactiveSec=5min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

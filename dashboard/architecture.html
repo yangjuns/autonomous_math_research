@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>研究流程 · 数学研究室</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/architecture.css">
+<script defer src="/architecture.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<!-- site navigation -->
+<div class="sync"><span id="connection" class="error" role="status">正在连接</span><button id="refresh" title="立即刷新" aria-label="立即刷新"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7m2-13v6h-6"/></svg></button></div>
+</div></header>
+<main class="wrap">
+  <div class="row title">
+    <h1>研究流程</h1>
+    <p class="muted">洛杉矶 <time id="snapshot">—</time></p>
+  </div>
+  <section id="research-pools" class="panel queue-panel" aria-labelledby="pools-heading">
+    <div id="focus-banner">
+      <h2 id="pools-heading"><span id="focus-goal">P vs NP</span> 自动研究</h2>
+      <a href="/#roadmap">查看复核进度 ↗</a>
+    </div>
+    <div class="row" id="flow-status">
+      <span class="queue-state" id="pools-state" role="status">正在连接调度器</span>
+      <span class="muted">执行中任务 / 各池上限</span>
+      <a href="/calls">查看 API 请求 ↗</a>
+      <div class="pools-control">
+        <span id="pools-updated" class="muted"></span>
+        <button id="pools-toggle" type="button" aria-describedby="pools-control-note" disabled>读取开关中</button>
+      </div>
+    </div>
+    <p id="pools-control-note" class="muted" role="status"></p>
+    <p id="pools-control-error" role="alert"></p>
+    <p class="muted" id="pools-reason" hidden></p>
+    <div class="flow-capacity">
+      <ul id="pools-workers">
+        <li>Thinker 提题<b id="pool-thinker">未知</b></li>
+        <li id="screen-capacity">Screener 筛题<b id="pool-screener">未知</b></li>
+        <li>Researcher 研究<b id="pool-researcher">未知</b></li>
+        <li><span id="review-capacity-label">Reviewer 终审</span><b id="pool-reviewer">未知</b></li>
+      </ul>
+      <div class="lean-capacity">Lean 验证池 API<b id="lean-active">未知</b></div>
+    </div>
+    <figure id="research-flow" aria-label="自动研究工作流，流动圆点表示两端同时活跃，实际交接另列">
+      <figcaption>
+        <span id="flow-roles">正在确认筛题与终审席位</span>
+        <span class="flow-key"><i></i>执行中 <i></i>有库存 <i></i>两端活跃时显示数据流</span>
+      </figcaption>
+      <p id="flow-note" class="muted" role="status">正在读取工作阶段</p>
+      <ol id="flow-map" aria-label="按执行顺序从提题到知识库，再反馈至下一轮">
+        <li id="flow-thinker">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>01　Thinker</span><b>自动提题</b><strong>未知</strong><small>检索资料与反例</small>
+          </button>
+        </li>
+        <li id="flow-candidates" class="flow-queue">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>02　候选队列</span><b>等待筛题</b><strong>未知</strong><small>先查重再筛选</small>
+          </button>
+        </li>
+        <li id="flow-screen">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span id="flow-screen-label">03　Screener</span><b>独立筛题</b><strong>未知</strong><small>查前提、判重、定优先级</small>
+          </button>
+        </li>
+        <li id="flow-ready" class="flow-queue">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>04　就绪队列</span><b>等待取题</b><strong>未知</strong><small>按优先级领取</small>
+          </button>
+        </li>
+        <li id="flow-research">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>05　Researcher</span><b>推导与反例</b><strong>未知</strong><small>逐步追问</small>
+          </button>
+        </li>
+        <li id="flow-review">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>06　Reviewer</span><b>终审论证</b><strong>未知</strong><small>待审未知</small>
+          </button>
+        </li>
+        <li id="flow-formalize" class="flow-lean">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>07　Lean 池 · API</span><b>形式化</b><strong>未知</strong><small>待写未知</small>
+          </button>
+        </li>
+        <li id="flow-cloud" class="flow-lean">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>08　按需云机</span><b>Lean 编译</b><strong>未知</strong><small>待派未知</small>
+          </button>
+        </li>
+        <li id="flow-audit" class="flow-lean">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>09　Lean 池 · API</span><b>独立语义审计</b><strong>未知</strong><small>待审未知</small>
+          </button>
+        </li>
+        <li id="flow-knowledge" class="flow-queue">
+          <button type="button" aria-haspopup="dialog" aria-controls="flow-samples">
+            <span>10　知识库</span><b>已验证成果</b><strong>未知</strong><small>供下一轮提题</small>
+          </button>
+        </li>
+      </ol>
+      <div id="flow-events" aria-label="最近交接与异常">
+        <span id="flow-latest"></span><span id="flow-exceptions"></span><span id="flow-retained"></span>
+      </div>
+    </figure>
+    <div id="pools-data" hidden>
+      <p class="queue-counts" id="pools-queue" aria-label="排队任务">
+        <span>候选待筛 <b id="pools-screen"></b></span>
+        <span>待领取 <b id="pools-ready"></b></span>
+        <span>待复审 <b id="pools-review"></b></span>
+      </p>
+      <p id="pools-levels" class="muted"></p>
+      <details id="pools-history">
+        <summary>累计结果与最近动态</summary>
+        <p class="queue-counts">
+          <span>模型复审通过 <b id="pools-accepted"></b></span>
+          <span>退回 <b id="pools-rejected"></b></span>
+          <span>失败 <b id="pools-failed"></b></span>
+          <span>挂起 <b id="pools-held"></b></span>
+        </p>
+        <p class="muted">模型复审通过后仍须完整验证和独立验收，不能直接计入最终证明进度。</p>
+        <ul id="pools-recent" aria-label="最近任务动态"></ul>
+      </details>
+    </div>
+  </section>
+  <p id="paper-branch">
+    <span lang="zh-CN">共享知识库中已核验的本所成果</span>
+    <span lang="en">Verified lab results from the shared knowledge base</span>
+  </p>
+  <section id="paper-cycle" class="panel queue-panel" aria-labelledby="paper-cycle-heading">
+    <div id="paper-banner">
+      <h2 id="paper-cycle-heading"><span lang="zh-CN">论文发布池</span><span lang="en">Publication pool</span></h2>
+      <a href="/results#impact">本所成果 ↗</a>
+    </div>
+    <div class="row">
+      <span class="queue-state" id="paper-state" role="status">正在连接</span>
+      <span id="paper-patrol" class="muted">正在读取论文巡查记录</span>
+    </div>
+    <p class="muted" lang="zh-CN">发布池每两分钟独立检查共享知识库中已核验的本所成果。研究无需等待论文发布。</p>
+    <p class="muted" lang="en">This pool checks the shared knowledge base for verified lab results every two minutes. Research continues independently of publication.</p>
+    <ol id="flow-publication" aria-labelledby="paper-cycle-heading">
+      <li id="paper-intake" data-stage="collect">
+        <b lang="en">Collect</b><b lang="zh-CN">自动收件</b>
+        <p lang="en">Every two minutes, check verified lab entries for paper candidates.</p>
+        <p lang="zh-CN">每两分钟检查已核验的本所成果，筛选论文候选。</p>
+        <div><span lang="en">Candidates</span><span lang="zh-CN">候选</span> <strong id="branch-total">—</strong></div>
+      </li>
+      <li id="paper-assessment" data-stage="verify">
+        <b lang="en">Verify</b><b lang="zh-CN">独立验收</b>
+        <p lang="en">Independently check the claim, proof and scope.</p>
+        <p lang="zh-CN">独立核对命题、证明和适用范围。</p>
+        <div>
+          <span><span lang="en">Pending</span><span lang="zh-CN">待评估</span> <strong id="branch-assess">—</strong></span>
+          <span><span lang="en">On hold</span><span lang="zh-CN">暂缓</span> <strong id="branch-hold">—</strong></span>
+        </div>
+      </li>
+      <li id="paper-editing" data-stage="compare">
+        <b lang="en">Compare</b><b lang="zh-CN">评估增量</b>
+        <p lang="en">Check prior work and decide whether to draft or merge.</p>
+        <p lang="zh-CN">比对已有研究，决定成稿或合并。</p>
+        <div>
+          <span><span lang="en">Further study</span><span lang="zh-CN">深入研究</span> <strong id="branch-deepen">—</strong></span>
+          <span><span lang="en">Merge</span><span lang="zh-CN">合并</span> <strong id="branch-merge">—</strong></span>
+        </div>
+      </li>
+      <li id="paper-clearance" data-stage="audit">
+        <b lang="en">Audit</b><b lang="zh-CN">成稿核验</b>
+        <p lang="en">Verify all proofs in Lean and independently audit their meaning.</p>
+        <p lang="zh-CN">用 Lean 验证全部证明，另作独立语义审计。</p>
+        <div>
+          <span><span lang="en">Formalize</span><span lang="zh-CN">待形式化</span> <strong id="branch-formalize">—</strong></span>
+          <span><span lang="en">Check</span><span lang="zh-CN">待核验</span> <strong id="branch-verify">—</strong></span>
+        </div>
+      </li>
+      <li id="paper-readback" data-stage="publish">
+        <b lang="en">Publish</b><b lang="zh-CN">公开发布</b>
+        <p lang="en">The lead agent publishes the verified version and checks the public copy.</p>
+        <p lang="zh-CN">主 Agent 发布核验通过的版本，回读公开副本。</p>
+        <div><span lang="en">Ready</span><span lang="zh-CN">待发布</span> <strong id="branch-release">—</strong></div>
+      </li>
+      <li id="paper-index" data-stage="index">
+        <b lang="en">Index</b><b lang="zh-CN">更新知识库</b>
+        <p lang="en">Record verified results for the next round.</p>
+        <p lang="zh-CN">登记核实后的成果，供下一轮使用。</p>
+        <div><a href="/graph"><span lang="en">Knowledge base ↗</span><span lang="zh-CN">知识库 ↗</span></a></div>
+      </li>
+    </ol>
+    <p class="muted"><span lang="zh-CN">仅限本所成果。已结项（含未发布）</span><span lang="en">Lab results only. Closed cases, including unpublished work</span> <strong id="branch-closed">—</strong></p>
+  </section>
+  <details id="knowledge-feed" hidden>
+    <summary>
+      <span>文献与外部线索</span>
+      <span id="knowledge-health" class="muted"></span>
+    </summary>
+    <div id="opengoat">
+      <b>OpenGoat</b>
+      <a id="opengoat-version" target="_blank" rel="noopener noreferrer" hidden></a>
+      <span id="opengoat-status"></span>
+      <span>仅供外部参考，不计入证明进度。</span>
+    </div>
+    <p class="muted" id="knowledge-time"></p>
+    <ul id="knowledge-sources" aria-label="各来源同步状态"></ul>
+    <template id="knowledge-source">
+      <li>
+        <div><b></b><strong></strong></div>
+        <div><span></span><span></span></div>
+        <div><span></span><span></span></div>
+      </li>
+    </template>
+    <p class="muted">延迟从上次成功获取或确认题录无更新时算起。缓存条数包含历史记录。待核线索不计作已证定理，核读只限标明的原文范围。</p>
+    <div id="knowledge-filters">
+      <input type="search" id="knowledge-search" aria-label="查找近期原文" placeholder="查找标题、来源或核读范围" autocomplete="off">
+      <select id="knowledge-filter" aria-label="按核读状态筛选">
+        <option value="all">全部原文</option>
+        <option value="pending">待核线索</option>
+        <option value="reviewed">已核对范围</option>
+      </select>
+    </div>
+    <p id="knowledge-count" class="muted" role="status"></p>
+    <ul id="knowledge-items" aria-label="近期原文"></ul>
+  </details>
+</main>
+<dialog id="flow-samples" aria-labelledby="samples-title">
+  <div class="samples-heading row">
+    <div>
+      <p id="samples-stage"></p>
+      <h2 id="samples-title"></h2>
+    </div>
+    <button type="button" id="samples-close" autofocus>关闭</button>
+  </div>
+  <p id="samples-status" role="status"></p>
+  <div id="samples-list"></div>
+</dialog>
+</body>
+</html>

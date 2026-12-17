@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API 调用监控 · 数学研究室</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/calls.css">
+<script defer src="/calls.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<!-- site navigation -->
+<div class="sync"><span id="connection" role="status">正在连接</span>
+<button type="button" id="refresh" aria-label="立即刷新" title="立即刷新">
+<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+</button></div>
+</div></header>
+<main class="wrap">
+  <div class="heading row">
+    <div>
+      <h1>API 调用监控</h1>
+      <p class="muted">每 3 秒刷新 · 洛杉矶时间 <time id="snapshot">—</time></p>
+    </div>
+    <div id="period" role="group" aria-label="统计时段">
+      <button data-hours="1" aria-pressed="true">近 1 小时</button>
+      <button data-hours="6" aria-pressed="false">6 小时</button>
+      <button data-hours="24" aria-pressed="false">24 小时</button>
+    </div>
+  </div>
+  <p id="warning" role="alert" hidden></p>
+  <section class="metrics" aria-label="调用概览">
+    <div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+      <div><h2>当前在途</h2><strong id="inflight-count">—</strong></div>
+    </div>
+    <div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M10 2h4M12 2v4m6 2 2-2"/></svg>
+      <div><h2>最长在途时间</h2><strong id="longest">—</strong></div>
+    </div>
+    <div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 10 5l7 13H3Zm10-7 3-4 6 11h-5M8 10l2 2 2-2"/></svg>
+      <div><h2>并发峰值</h2><strong id="peak">—</strong></div>
+    </div>
+    <div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 9 3 3 5-6"/></svg>
+      <div><h2>已结束</h2><strong id="ended">—</strong></div>
+    </div>
+  </section>
+  <div class="overview">
+    <section class="surface trend" aria-labelledby="trend-heading">
+      <div class="row"><h2 id="trend-heading">在途请求趋势</h2><span id="scope">全部模型</span></div>
+      <div id="plot" tabindex="0" role="img" aria-label="在途请求随时间的变化">
+        <svg aria-hidden="true" id="chart">
+          <defs>
+            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#12aa87" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#12aa87" stop-opacity=".035"/>
+            </linearGradient>
+          </defs>
+          <g id="grid"></g>
+          <path id="area" fill="url(#fill)"/>
+          <path id="line"/>
+          <circle id="point" r="4" visibility="hidden"/>
+          <g id="marker" visibility="hidden"><line/><circle r="4"/></g>
+        </svg>
+        <span id="tip" hidden></span>
+      </div>
+    </section>
+    <section class="surface" id="throughput" aria-labelledby="throughput-heading">
+      <div>
+        <div class="row"><h2 id="throughput-heading">研究 API 吞吐</h2><span>近 1 小时 · 不随图表筛选</span></div>
+        <p>仅统计旧版共享池等分离研究批次 · <a href="/architecture#research-pools">查看自动研究</a></p>
+        <p>收齐初稿和模型复审计 1 对，独立验收另计。</p>
+        <p id="throughput-other" hidden>当前所选模型不在统计范围内。</p>
+      </div>
+      <div id="throughput-values" hidden>
+        <dl>
+          <div><dt>完整收件</dt><dd><strong id="throughput-pairs">—</strong> 对</dd></div>
+          <div><dt>平均并发</dt><dd><strong id="throughput-average">—</strong> 路</dd></div>
+          <div><dt>当前可首发</dt><dd><strong id="throughput-ready">—</strong> 题</dd></div>
+          <div><dt>失败请求</dt><dd><strong id="throughput-failed">—</strong> 次</dd></div>
+        </dl>
+        <p id="throughput-coverage"></p>
+      </div>
+      <p id="throughput-state" role="status">正在核对研究记录…</p>
+    </section>
+    <section class="surface breakdown" aria-labelledby="models-heading">
+      <div class="row"><h2 id="models-heading">模型分布</h2><span class="muted">当前在途</span></div>
+      <div id="models" role="group" aria-label="按模型筛选"></div>
+    </section>
+  </div>
+  <section class="surface list" aria-labelledby="list-heading">
+    <div class="row toolbar">
+      <h2 id="list-heading">请求明细</h2>
+      <div id="states" role="group" aria-label="按请求状态筛选" style="flex-wrap:wrap">
+        <button data-state="all" aria-pressed="true">全部 <span></span></button>
+        <button data-state="inflight" aria-pressed="false">在途 <span></span></button>
+        <button data-state="success" aria-pressed="false">成功 <span></span></button>
+        <button data-state="failed" aria-pressed="false">失败 <span></span></button>
+        <button data-state="held" aria-pressed="false">待结算 <span></span></button>
+        <button data-state="rejected" aria-pressed="false" aria-describedby="rejection-note">已拒绝 <span></span></button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="search" aria-label="搜索模型或请求编号" placeholder="搜索模型或请求编号">
+      </label>
+      <p class="muted" id="rejection-note" hidden>被拒请求已隔离，费用仍全额预留，尚未登记实际支出。此类请求不计入当前在途或已结算失败。同一假设中未发送的后续题没有请求记录。</p>
+    </div>
+    <table>
+      <thead><tr><th>请求编号</th><th>模型</th><th>阶段</th><th>状态</th><th>开始时间</th><th>结束时间</th><th>耗时</th></tr></thead>
+      <tbody id="requests"></tbody>
+    </table>
+    <p id="empty" role="status">正在读取调用记录…</p>
+    <div id="pager" class="row" hidden>
+      <span id="range"></span>
+      <div><button id="prev">上一页</button><button id="next">下一页</button></div>
+    </div>
+  </section>
+  <footer>
+    <details>
+      <summary>统计说明</summary>
+      <p>统计本项目调用账本中与所选时段重叠的请求。按模型筛选后，概览、趋势和明细一起更新。明细先列出在途时间最长的请求。</p>
+      <p>研究 API 吞吐只统计获批的 GPT-6.3 Astra 分离研究批次。近 1 小时按收齐初稿和模型复审的题数计对，失败按已结算的失败请求计次。平均并发为这一小时内各请求在途秒数之和除以 3600。可首发数受当前空位和前步回执限制。</p>
+      <p>在途请求须有开始记录和有效租约。流式请求还须有发送或接收事件，连续 45 秒没有新响应会单独标记。旧批次仅能确认账本状态。已超时、仅有预留或已结束的请求不计入当前在途。</p>
+      <p>待结算表示费用尚未确认，可能包括已结束的失败请求。已结束总数包含有结束记录的待结算请求。调用成功不代表研究结论已通过复核。</p>
+    </details>
+  </footer>
+</main>
+</body></html>

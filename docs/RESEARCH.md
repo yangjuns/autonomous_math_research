@@ -1,6 +1,6 @@
 # Autonomous research campaigns
 
-A campaign runs one question in the foreground. It has two independent stopping limits, a maximum number of calls and a monetary cap. The lab also enforces the shared root budget, pause control and a single model slot by default. The Phase E harness can reserve up to eight slots for independent campaigns in one frozen cohort. No local model runs. The scripted pilot, blind verification trials and benchmark are separate.
+A campaign runs one question in the foreground. It has two independent stopping limits, a maximum number of calls and a monetary cap. The lab also enforces the shared root budget, pause control and a single model slot by default. The Phase E harness can reserve up to 32 slots for independent campaigns in one frozen cohort. No local model runs. The scripted pilot, blind verification trials and benchmark are separate.
 
 [Plan a campaign](#plan-and-inspect) · [Run and recover](#run-inspect-and-recover) · [Measure progress](#l3-verified-progress-rate) · [Offline pilot](#offline-pilot-and-lab-operations) · [Owner decisions](#owner-decisions)
 
@@ -62,6 +62,12 @@ Inspect `recovery` for the token schedule and full reservation per tier. `worst_
 
 **Local search.** For SAT only, `--local-search` adds a deterministic family of formulas with a shared variable in both polarities and disjoint private variables. It includes the exposed width-four regression family. Exclude it from blind discovery credit. Prior witnesses are checked first, followed by other measured examples, hosted challenges and generated formulas. The controller deduplicates formulas and stops at the first replayed refutation.
 
+For structured two-clause objectives or propositional Lean goals, try the [offline batch solver](LOCAL_SEARCH.md) before planning hosted work. It runs independently of the campaign generator.
+
+**Local close.** For new SAT plans, `--local-close` skips the last director request after the final replayed refutation or independent review. The note links the evidence and marks a surviving universal claim as unproved. This forgoes any new examples the director might have supplied at that point. The flag is part of the approval digest and must match on continuation.
+
+**Repeated checks.** A new plan reuses completed measurements only within that plan. The formula digest, checker and controller are pinned. Each candidate still consumes a slot. The controller checks the current inequality and replays every violation, using the isolated worker for more than eight variables. A new controller digest requires a fresh plan for dispatch. Historical runs remain readable. Step 4 uses a separate frozen controller.
+
 Local measurements compare two fixed-set solvers. Each isolated worker has five CPU seconds, eight wall seconds and 256 MiB of address space. A turn has 144 worker slots. A restart reuses completed candidates and counts interrupted slots against the same limit. Small certificates replay in the controller, larger ones in the isolated worker. A timeout, resource failure or checker disagreement leaves coverage incomplete and stops the turn without a verdict.
 
 ## Run, inspect and recover
@@ -84,6 +90,12 @@ A pause blocks new turns. After resume or a process interruption, use the same a
 
 In `research-status`, `steps` counts committed local turns including terminal failures, `inherited` counts successful prior turns, and `calls` counts new reservations including unresolved attempts. Inspect `attempts` for request digests, charges, failure codes and recovery decisions. A budget refusal does not consume an attempt. `last_refusal` keeps the most recent refusal even after a later successful dispatch. Look at `pending`, `next` and `stop` for the current state.
 
+## Independent parallel questions
+
+[parallel_research.py](../parallel_research.py) sends independent questions in parallel to the explicitly selected provider. Use a dedicated budgeted root. Freeze a UTF-8 notes file, a JSON list of distinct questions and a provider configuration with `python3 parallel_research.py --root "$ROOT" freeze notes.md questions.json provider.json --workers auto`. The command makes no requests. Review the destination, disclosure, full reservation and batch digest. Only `python3 parallel_research.py --root "$ROOT" run --approve-batch "$BATCH"` dispatches. Each answer is unverified. Reopening a batch retains existing results and never resends an unresolved operation.
+
+The independent batch controller supports up to 120 concurrent reservations, subject to the approved budget and per-plan caps. The separate Phase E harness retains its 32-slot limit. HTTP 429 or 503 halves the active limit once per burst, waits for a numeric Retry-After interval or 30 seconds by default, then adds one slot per successful window. HTTP 401, 402 or 403 blocks new admissions for the cohort. Unknown charges remain held. Existing frozen trials and standalone provider scripts retain their own scheduling rules. See the [private queue replay](../.lab/concurrency-trace/README.md) for timing estimates.
+
 ## Phase E live cohort
 
 Use [phase_e.py](../phase_e.py) for the Step 3.5 restart experiment. Start with one unscored pilot using the profile above. Keep the pilot and all scored cases under one private root with one shared budget. Supply a JSON array of at least 20 distinct, vetted SAT and formal objectives in run order. Keep answer keys outside that array. The harness pins two rounds, two possible length retries, the supplied token profile, one provider for all roles and local search on SAT cases. It records a digest of its own source, the root limits, the scoring rules and each plan digest. The plans pin the controller, verifier and all request settings.
@@ -95,7 +107,7 @@ python3 phase_e.py --root "$ROOT" freeze questions.json reviewer.gemini.json \
   research.tokens.json --cap-nusd "$CAP_NUSD" > "$ROOT/frozen.json"
 ```
 
-For independent campaigns, set `--workers` to an integer from 2 through 8 at **freeze** time. One is the default. The digest pins the worker count. Each worker handles one campaign at a time, and the next queued case starts when a worker finishes. Completion order may differ from schedule order. The controller keeps all roles within each plan sequential and enforces an exclusive lock on that plan. Other cohorts, ordinary model calls and background jobs cannot borrow an active cohort's model slots.
+For independent campaigns, set `--workers` to an integer from 2 through 32 at **freeze** time. One is the default. Use `--workers auto` to bound the count by the available daily and lifetime reservation capacity and the task count. The digest pins the worker count. Each worker handles one campaign at a time, and the next queued case starts when a worker finishes. Completion order may differ from schedule order. The controller keeps all roles within each plan sequential and enforces an exclusive lock on that plan. Other cohorts, ordinary model calls and background jobs cannot borrow an active cohort's model slots.
 
 | Workers | Simultaneous Gemini reservations | Example shared limit | Estimated time for 20 cases |
 |---:|---:|---:|---:|

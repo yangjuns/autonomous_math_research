@@ -1,0 +1,123 @@
+--- a/tools/hypothesis_pool.py
++++ b/tools/hypothesis_pool.py
+@@ -2,7 +2,7 @@
+ import fcntl
+ import os
+ from pathlib import Path
+-from threading import Event, local
++from threading import Event, Lock, local
+ import time
+ 
+ from lab import shift
+@@ -151,6 +151,7 @@
+         if r['active'] or r['held'] or _terminal(r) != r['total']:
+             prior.append((p, previous))
+     stopped = Event()
++    admission = Lock()
+     leases = {}
+ 
+     def check():
+@@ -173,10 +174,8 @@
+                 busy += live(p, old_key, time.time(), x, changed=changed)
+         return busy
+ 
+-    def try_seat(lane, deadline):
++    def try_seat(lane):
+         busy = prior_seats()
+-        if deadline is not None and time.monotonic() >= deadline:
+-            raise TimeoutError('unstable prior receipt')
+         for j in range(busy, x):
+             fd = os.open(POOL / f'seat-{j}', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+             try:
+@@ -191,8 +190,6 @@
+                 if j < prior_seats():
+                     raise PermissionError('another controller still occupies this seat')
+                 check()
+-                if deadline is not None and time.monotonic() >= deadline:
+-                    raise TimeoutError('unstable prior receipt')
+             except BaseException:
+                 os.close(fd)  # even a provisional seat is released before resampling
+                 raise
+@@ -201,38 +198,57 @@
+         return False
+ 
+     def acquire(lane):
+-        deadline = None
+         samples = 0
++        scan_at = 0
+         while not stopped.is_set():
+             check()
+-            if deadline is not None and time.monotonic() >= deadline:
+-                raise TimeoutError('unstable prior receipt')
+-            try:
+-                acquired = try_seat(lane, deadline)
++            # Full kernel seats only defer an expensive read, never grant admission.
++            # Revalidate the ledger at least once per second even while full.
++            if time.monotonic() < scan_at and all(
++                    (p := POOL / f'seat-{j}').exists() and _owner(p) for j in range(x)):
++                stopped.wait(0.1)
++                continue
++            try:
++                acquired = try_seat(lane)
+             except _Handoff as transient:
+-                if deadline is None:
+-                    deadline = time.monotonic() + 2
++                # A known transition blocks new seats until a stable double read.
++                # Slow reads alone must not cancel already leased hypotheses.
++                if not samples:
++                    slow_at = time.monotonic() + 2
++                    slow = False
+                     print('pool phase=waiting reason=' + transient.args[0], flush=True)
+                 samples += 1
+-                remaining = deadline - time.monotonic()
+-                if remaining <= 0:
+-                    raise TimeoutError('unstable prior receipt') from None
+-                stopped.wait(min(0.1, remaining))
++                if not slow and time.monotonic() >= slow_at:
++                    slow = True
++                    print(f'pool phase=deferred samples={samples}', flush=True)
++                stopped.wait(0.5 if slow else 0.1)
+                 continue
+             if samples:
+                 print(f'pool phase=stable samples={samples}', flush=True)
+-                deadline, samples = None, 0
++                samples = 0
+             if acquired:
+                 return
++            scan_at = time.monotonic() + 1
+             stopped.wait(0.1)
+         raise PermissionError('queue cancelled')
++
++    def halt(i, stage, phase, exc):
++        if not stopped.is_set():
++            stopped.set()
++            print(f'pool halt phase={phase} item={i+1} stage={stage} error={type(exc).__name__}', flush=True)
+ 
+     def submit(i, stage):
+         lane = item.lanes[i]
+         phase = 'admission'
++        if stage == 'draft' and i == queues[lane][0]:
++            # One waiter per order. Never hold this lock through a provider call.
++            with admission:
++                try:
++                    acquire(lane)
++                except BaseException as exc:
++                    halt(i, stage, phase, exc)  # signal before waking the next waiter
++                    raise
+         try:
+-            if stage == 'draft' and i == queues[lane][0]:
+-                acquire(lane)
+             check()
+             if lane not in leases:
+                 raise PermissionError('missing lease')
+@@ -253,9 +269,7 @@
+             elif i == queues[lane][-1] and (stage == 'audit' or state != 'done'):
+                 os.close(leases.pop(lane))
+         except Exception as exc:
+-            if not stopped.is_set():
+-                stopped.set()
+-                print(f'pool halt phase={phase} item={i+1} stage={stage} error={type(exc).__name__}', flush=True)
++            halt(i, stage, phase, exc)
+             raise
+         print(i + 1, stage, state, result['usd'], flush=True)
+         return state

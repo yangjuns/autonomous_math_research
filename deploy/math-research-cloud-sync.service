@@ -1,0 +1,11 @@
+[Unit]
+Description=Read final resident verification receipts before handoff
+ConditionPathExists=!%h/math_research/.lab/cloud-trial/lean-on-demand.json
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+Environment=CLOUDSDK_CORE_DISABLE_PROMPTS=1
+ExecStart=/usr/bin/python3 -B -m tools.verification_sync
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=40

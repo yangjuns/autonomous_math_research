@@ -1,0 +1,10 @@
+[Unit]
+Description=Read-only review of intake, handoff and independent evidence
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -m tools.institute_review
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=60

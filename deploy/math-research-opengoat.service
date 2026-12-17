@@ -1,0 +1,11 @@
+[Unit]
+Description=Update external OpenGoat Lean source index
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -m tools.opengoat --sync
+UMask=0077
+NoNewPrivileges=yes
+Nice=19
+TimeoutStartSec=30min
+Environment=GIT_TERMINAL_PROMPT=0

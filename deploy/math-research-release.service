@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the public notes release redirect from WSL
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -m tools.release_watch
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=25

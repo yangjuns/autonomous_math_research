@@ -4,15 +4,17 @@ import argparse
 import fcntl
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
 import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, suppress
 from pathlib import Path
 
 from lab import replay
@@ -20,12 +22,27 @@ from lab import replay
 CONFIG = Path.home() / ".config/math-research"
 STATE = Path.home() / ".local/share/math-research"
 TAG = "math-lab-v1"
+# install_backup.py sets TimeoutStartSec=15min. Reserve time for the
+# inventory, database checks and durable confirmation after a download.
+SYNC_SECONDS = 15 * 60
+REMOTE_RESTORE_SECONDS = 12 * 60
+VERIFY_SECONDS = 60
+COMMAND_SECONDS = 300
+SYNC_PHASES = ("list_local", "list_remote", "copy", "restore_remote", "verify_remote", "local_recheck")
 HASH = re.compile("[0-9a-f]{64}")
-SECRET = re.compile(
-    rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[\w-]{33}|sk-[\w-]{25,}|ya29\."
-    rb'|"(?:api_key|private_key|refresh_token|client_secret|access_token)"\s*:\s*"[^"]+"',
-    re.IGNORECASE,
+# Every rule starts with a literal ASCII prefix. The bytes regex uses ASCII
+# case folding, so if none of the same literals occurs we can skip searching
+# the rest of that file. Always apply the complete rule to the original bytes.
+_SECRET_RULES = (
+    (b"-----BEGIN ", rb"[A-Z ]*PRIVATE KEY-----"),
+    (b"AIza", rb"[\w-]{33}"),
+    (b"sk-", rb"[\w-]{25,}"),
+    (b"ya29.", b""),
+    *((b'"' + key + b'"', rb'\s*:\s*"[^"]+"')
+      for key in (b"api_key", b"private_key", b"refresh_token", b"client_secret", b"access_token")),
 )
+SECRET = re.compile(b"|".join(re.escape(start) + tail for start, tail in _SECRET_RULES), re.IGNORECASE)
+_SECRET_STARTS = tuple(start.lower() for start, _ in _SECRET_RULES)
 # Only columns that refer to stored content. Operation IDs and verifier
 # fingerprints are also digests, but have no corresponding object.
 REFS = {
@@ -53,6 +70,21 @@ REFS = {
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
+
+
+def sync_failure(exc):
+    # Fixed labels only. Exception messages may contain private command arguments.
+    if isinstance(exc, (subprocess.TimeoutExpired, TimeoutError)):
+        return "timeout"
+    if isinstance(exc, sqlite3.Error):
+        return "database"
+    if isinstance(exc, OSError):
+        return "io"
+    if isinstance(exc, (ValueError, KeyError, TypeError)):
+        return "validation"
+    if isinstance(exc, (RuntimeError, subprocess.SubprocessError)):
+        return "operation"
+    return "other"
 
 
 def sha(data):
@@ -83,15 +115,46 @@ def load(path, default=None):
         return default
 
 
-def files(root):
+def covered_at(record):
+    # Unchanged rescans can advance coverage without changing capture time.
+    return record["covered"] if "covered" in record else record["captured"]
+
+
+def latest_confirmed(records):
+    return max(records.values(), key=covered_at, default={})
+
+
+def verified_local(record, digest, sid):
+    """Only the exact local snapshot already restored by capture may skip a repeat."""
+    captured, verified = record.get("captured"), record.get("verified")
+    covered = record.get("covered", captured)
+    now = time.time()
+    return (
+        record.get("digest") == digest and record.get("id") == sid
+        and isinstance(digest, str) and HASH.fullmatch(digest) is not None
+        and isinstance(sid, str) and HASH.fullmatch(sid) is not None
+        and all(type(t) in (int, float) for t in (captured, verified, covered))
+        and 0 < captured <= verified <= now and captured <= covered <= now
+    )
+
+
+def files(root, *, office_dir=None):
     # Path.rglob can silently omit unreadable directories.
     for path in root.iterdir():
         mode = path.lstat().st_mode
         if stat.S_ISDIR(mode):
             if path.name != "__pycache__":
-                yield from files(path)
+                yield from files(path, office_dir=office_dir)
         elif stat.S_ISREG(mode):
             yield path
+        elif (
+            root == office_dir
+            and stat.S_ISSOCK(mode)
+            and re.fullmatch(r"\.math-office-[0-9a-f]{16}", path.name)
+        ):
+            # cloud_office.request uses a transient OpenSSH ControlPath.
+            # Only live capture allows it. Restores reject all sockets.
+            continue
         else:
             raise ValueError(f"unsafe path {path.relative_to(root)}")
 
@@ -180,24 +243,30 @@ def stable_bytes(path):
     raise ValueError(f"unstable file {path.name}")
 
 
+def has_secret(data):
+    folded = data.lower()
+    return any(start in folded for start in _SECRET_STARTS) and SECRET.search(data) is not None
+
+
 def inventory(root):
     result = {}
     for path in files(root):
         data = stable_bytes(path)
+        checksum = sha(data)
         rel = str(path.relative_to(root))
         if path.parent.name == "objects":
-            require(sha(data) == path.name, f"bad object {rel}")
+            require(checksum == path.name, f"bad object {rel}")
             json.loads(data)
-        require(not SECRET.search(data), f"possible credential in {rel}")
+        require(not has_secret(data), f"possible credential in {rel}")
         if path.name == "controller.tgz":
             with tarfile.open(path) as archive:
                 for item in archive:
                     require(
                         item.isfile()
-                        and not SECRET.search(archive.extractfile(item).read()),
+                        and not has_secret(archive.extractfile(item).read()),
                         "unsafe controller bundle",
                     )
-        result[rel] = [len(data), sha(data)]
+        result[rel] = [len(data), checksum]
     return result
 
 
@@ -224,14 +293,15 @@ def stage(source, folder, reviewed):
     data = folder / "data"
     data.mkdir()
     times = {}
-    for p in sorted(files(source)):
+    office_dir = source / "cloud-trial"
+    for p in sorted(files(source, office_dir=office_dir)):
         if p.name == "lab.db":
             rel = p.relative_to(source)
             times[str(rel)] = time.time()
             copy_db(p, data / rel)
     require(times, "no lab databases")
     excluded = []
-    for p in files(source):
+    for p in files(source, office_dir=office_dir):
         rel = p.relative_to(source)
         if p.name == "lab.db":
             require(str(rel) in times, "new database during capture")
@@ -301,6 +371,7 @@ def verify(folder, digest):
 
 class Backups:
     def __init__(self, config, state=STATE, password=CONFIG / "password"):
+        self._timing = None
         self.state = state.resolve()
         self.source = Path(config["source"]).resolve()
         require(
@@ -322,10 +393,20 @@ class Backups:
                 GOOGLE_APPLICATION_CREDENTIALS=config["credentials"],
             )
 
-    def restic(self, repo, *args, cwd=None):
-        cmd = ["restic", "-r", repo, "-p", str(self.password), *args]
+    def restic(self, repo, *args, cwd=None, timeout=None):
+        cmd = ["restic", "-r", repo, "-p", str(self.password)]
+        # Only downloads from GCS get the larger connection pool.
+        if repo == self.remote and repo.startswith("gs:") and args[:1] == ("restore",):
+            cmd.extend(["-o", "gs.connections=16"])
+        cmd.extend(args)
+        if timeout is None:
+            timeout = (
+                REMOTE_RESTORE_SECONDS
+                if repo == self.remote and args[:1] == ("restore",)
+                else COMMAND_SECONDS
+            )
         result = subprocess.run(
-            cmd, check=False, env=self.env, cwd=cwd, capture_output=True, timeout=300
+            cmd, check=False, env=self.env, cwd=cwd, capture_output=True, timeout=timeout
         )
         if result.returncode:
             raise RuntimeError(
@@ -333,13 +414,45 @@ class Backups:
             )
         return result.stdout
 
-    def snapshots(self, repo):
-        items = json.loads(self.restic(repo, "snapshots", "--json", "--tag", TAG))
+    def snapshots(self, repo, *, timeout=COMMAND_SECONDS):
+        if self._timing is not None and "remote_lists" in self._timing and repo == self.remote:
+            self._timing["remote_lists"] += 1
+        items = json.loads(self.restic(repo, "snapshots", "--json", "--tag", TAG, timeout=timeout))
         result = {}
         for item in sorted(items, key=lambda row: row["time"]):
             (digest,) = [tag for tag in item["tags"] if HASH.fullmatch(tag)]
             result[digest] = item["id"]
         return result
+
+    @contextmanager
+    def _measure(self, phase):
+        timing = self._timing
+        if timing is None or phase is None:
+            yield
+            return
+        started = time.perf_counter()
+        try:
+            yield
+        finally:
+            timing[phase] += time.perf_counter() - started
+
+    @contextmanager
+    def _restore_cache(self, repo):
+        # Even with an empty restore target, restic would normally share its
+        # default cache with previous copies. A private, empty sibling per
+        # invocation allows reuse only of data downloaded by this very restore.
+        if self._timing is not None and repo == self.remote and repo.startswith("gs:"):
+            marker = self.state / "sync-restore-pending"
+            isolated = not marker.exists() and not (self.state / "sync.error").exists()
+            self._timing["isolated_cache"] = isolated
+            if isolated:
+                # If the service is killed, the next actual restore must run
+                # without caching, even after an intervening idle sync.
+                save(marker, {"started": time.time()})
+                with tempfile.TemporaryDirectory(dir=self.state) as cache:
+                    yield ("--cache-dir", cache)
+                return
+        yield ("--no-cache",)
 
     def recover(self, repo, digest, sid, destination=None):
         if destination:
@@ -355,8 +468,22 @@ class Backups:
         parent = destination.parent if destination else self.state
         with tempfile.TemporaryDirectory(dir=parent) as tmp:
             folder = Path(tmp)
-            self.restic(repo, "restore", sid, "--target", tmp, "--verify", "--no-cache")
-            manifest, count = verify(folder, digest)
+            with self._measure("restore_remote" if repo == self.remote else None):
+                with self._restore_cache(repo) as flags:
+                    self.restic(repo, "restore", sid, "--target", tmp, "--verify", *flags)
+            # A concurrent capture can finish while sync restores the same
+            # local snapshot. Reuse its complete check only for that duplicate
+            # local pass. Every remote restore runs the full verifier below.
+            if (self._timing is not None and repo == self.local and repo != self.remote
+                    and self.remote.startswith("gs:") and destination is None):
+                fresh = load(self.state / "local.json", {})
+                if verified_local(fresh, digest, sid):
+                    self._timing.update(reused_local=True, joined_capture=True)
+                    return fresh
+            with self._measure("verify_remote" if repo == self.remote else None):
+                manifest, count = verify(folder, digest)
+            if self._timing is not None and repo == self.remote and repo.startswith("gs:"):
+                (self.state / "sync-restore-pending").unlink(missing_ok=True)
             if destination:
                 # Verification is byte-exact. Only afterwards set the operational
                 # pause flag so stale leases and budgets cannot dispatch work.
@@ -429,54 +556,138 @@ class Backups:
             save(self.state / "local.json", record)
 
     def sync(self):
+        started = time.perf_counter()
+        timing = dict.fromkeys(SYNC_PHASES, 0.0)
+        timing.update(completed=0, reused_local=False)
+        if self.remote.startswith("gs:"):
+            timing.update(remote_lists=0, ok=False)
+        self._timing = timing
+        try:
+            self._sync(timing)
+            if "ok" in timing:
+                timing["ok"] = True
+        finally:
+            self._timing = None
+            # Emit only counters and durations, including on a failed phase.
+            # Keep the existing stdout health JSON and backup result independent.
+            for phase in SYNC_PHASES:
+                timing[phase] = round(timing[phase], 3)
+            timing["total"] = round(time.perf_counter() - started, 3)
+            with suppress(OSError, ValueError):
+                print("sync_timing", json.dumps(timing, separators=(",", ":")), file=sys.stderr, flush=True)
+
+    def _copy(self, sid):
+        with self._measure("copy"):
+            self.restic(
+                self.remote, "copy", "--from-repo", self.local,
+                "--from-password-file", str(self.password), sid,
+            )
+
+    def _sync(self, timing):
         # Repository inventory is the durable queue. A crash before recording
         # confirmation will repeat verification, never silently drop a snapshot.
-        local = self.snapshots(self.local)
+        deadline = time.monotonic() + SYNC_SECONDS
+        last_start = deadline - REMOTE_RESTORE_SECONDS - VERIFY_SECONDS
+        with self._measure("list_local"):
+            local = self.snapshots(self.local)
         confirmed = load(self.state / "confirmed.json", {})
         current = load(self.state / "local.json", {})
         latest = current.get("digest")
+        if self.remote.startswith("gs:") and not verified_local(current, latest, local.get(latest)):
+            latest = None
+        marker = self.state / "sync-copy-pending"
         # Check GCS even during idle periods. A local rescan alone cannot prove
         # an old snapshot is still present in the configured remote repository.
         if not local:
+            timing["pending"] = 0
             return
         if (
-            local.keys() <= confirmed.keys()
+            not marker.exists() and local.keys() <= confirmed.keys()
             and latest in confirmed
-            and confirmed[latest].get("covered", 0) >= current["covered"]
+            and confirmed[latest].get("covered", 0) >= covered_at(current)
         ):
+            timing["pending"] = 0
             return
-        remote = self.snapshots(self.remote)
+        # For one newly verified generation, restic copy already examines the
+        # destination. Use the *post*-copy inventory for the whole queue. On
+        # interruption go back to listing first, even if copy returned no ID.
+        copy_first = (
+            self.remote.startswith("gs:") and bool(confirmed)
+            and latest == next(reversed(local))
+            and local.keys() - confirmed.keys() == {latest}
+            and verified_local(current, latest, local[latest])
+            and not any((self.state / name).exists() for name in
+                        ("sync.error", "sync-restore-pending", marker.name))
+            and time.monotonic() < last_start
+        )
+        # A list-first pass can also finish a copy or discover an older
+        # missing cloud generation just before the time budget runs out.
+        if self.remote.startswith("gs:") and not marker.exists():
+            save(marker, {"started": time.time()})
+        if copy_first:
+            timing.update(copy_first=True, reused_local=True)
+            self._copy(local[latest])
+        with self._measure("list_remote"):
+            remote = self.snapshots(self.remote)
+        if copy_first:
+            require(latest in remote and HASH.fullmatch(remote[latest]),
+                    "copied snapshot missing from remote inventory")
         if (
             latest in confirmed
             and latest in remote
             and confirmed[latest]["id"] == remote[latest]
         ):
-            confirmed[latest]["covered"] = current["covered"]
+            confirmed[latest]["covered"] = covered_at(current)
             save(self.state / "confirmed.json", confirmed)
         pending = [
             key
             for key in reversed(local)
             if key not in confirmed or remote.get(key) != confirmed[key]["id"]
         ]
-        if pending:
-            for digest in pending:
-                if digest not in remote:
-                    self.recover(self.local, digest, local[digest])
-                    self.restic(
-                        self.remote,
-                        "copy",
-                        "--from-repo",
-                        self.local,
-                        "--from-password-file",
-                        str(self.password),
-                        local[digest],
-                    )
+        timing["pending"] = len(pending)
+        # Prefer the most recent fully captured snapshot, even if a new
+        # restic backup appeared while the capture service was verifying it.
+        pending.sort(key=lambda key: key != latest)
+        for digest in pending:
+            if time.monotonic() >= last_start:
+                break
+            if digest not in remote:
+                if (verified_local(current, digest, local[digest])
+                        or verified_local(load(self.state / "local.json", {}), digest, local[digest])):
+                    timing["reused_local"] = True
+                else:
+                    with self._measure("local_recheck"):
+                        self.recover(self.local, digest, local[digest])
+                self._copy(local[digest])
+                with self._measure("list_remote"):
                     remote = self.snapshots(self.remote)
-                record = self.recover(self.remote, digest, remote[digest])
-                if digest == latest:
-                    record["covered"] = current["covered"]
-                confirmed[digest] = record
-                save(self.state / "confirmed.json", confirmed)
+                if time.monotonic() >= last_start:
+                    break
+            record = self.recover(self.remote, digest, remote[digest])
+            if digest == latest:
+                record["covered"] = covered_at(current)
+            # A same-content rescan may have finished during the full restore.
+            # Recheck remote presence *after* that scan before crediting it.
+            fresh = load(self.state / "local.json", {})
+            matched = verified_local(fresh, digest, local[digest])
+            if matched and covered_at(fresh) == record.get("captured"):
+                # Capture finished during sync. The exact capture time is
+                # already authenticated by the freshly restored manifest.
+                record.setdefault("covered", record["captured"])
+            if matched and covered_at(fresh) > covered_at(record):
+                # Leave time to persist the verified generation. A later sync
+                # can extend unchanged coverage if this pass has no time left.
+                remaining = deadline - time.monotonic() - 5
+                if remaining > 0:
+                    with self._measure("list_remote"):
+                        remote = self.snapshots(self.remote, timeout=min(COMMAND_SECONDS, remaining))
+                    require(remote.get(digest) == record["id"], "remote snapshot changed during verification")
+                    record["covered"] = covered_at(fresh)
+            confirmed[digest] = record
+            save(self.state / "confirmed.json", confirmed)
+            timing["completed"] += 1
+        if self.remote.startswith("gs:") and timing["completed"] == len(pending):
+            marker.unlink(missing_ok=True)
 
     def restore(self, repo, sid=None, dest=None):
         snapshots = self.snapshots(repo)
@@ -526,12 +737,10 @@ class Backups:
     def status(self):
         record = load(self.state / "local.json", {})
         confirmed = load(self.state / "confirmed.json", {})
-        remote = max(confirmed.values(), key=lambda r: r["captured"], default={})
+        remote = latest_confirmed(confirmed)
         result = {"pending_latest": bool(record and record["digest"] not in confirmed)}
         for name, r in (("local", record), ("cloud", remote)):
-            age = (
-                int(time.time() - r.get("covered", r.get("captured", 0))) if r else None
-            )
+            age = math.floor(time.time() - covered_at(r)) if r else None
             health = (
                 "missing"
                 if age is None
@@ -576,6 +785,16 @@ def main():
             p.add_argument("destination", type=Path)
             p.add_argument("--id")
     args = parser.parse_args()
+    try:
+        _run(args, parser)
+    except Exception as exc:
+        if args.command == "sync":
+            # Preserve failure status without sending a traceback to the journal.
+            raise SystemExit("sync_failure " + sync_failure(exc)) from None
+        raise
+
+
+def _run(args, parser):
     config = load(args.config)
     if not config:
         parser.error("missing backup configuration")

@@ -1,0 +1,9 @@
+[Unit]
+Description=Read local research receipts and update the overnight report
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -m tools.night_report
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=45s

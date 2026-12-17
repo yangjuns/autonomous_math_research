@@ -304,6 +304,13 @@ def report(store):
                 lines.append(
                     f"- [Plan {plan[:12]}](objects/{plan}) · turns {len(steps)} · calls {len(attempts) or len(steps)} · {state}"
                 )
+                if last.get("closed_locally"):
+                    outcome = (
+                        "Final claim refuted by replay."
+                        if "witness" in last
+                        else "Final universal claim still needs a proof."
+                    )
+                    lines.append(f"  - Closed locally. {outcome}")
                 refusal = store.sql(
                     "SELECT detail FROM events WHERE job=? AND action='research blocked' ORDER BY id DESC LIMIT 1",
                     (plan,),

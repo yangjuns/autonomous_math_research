@@ -103,6 +103,11 @@ def main():
     sub.add_argument(
         "--local-search", action="store_true", help="generate additional SAT challenges"
     )
+    sub.add_argument(
+        "--local-close",
+        action="store_true",
+        help="finish SAT locally after the last review or replayed refutation",
+    )
     sub.add_argument("--continue-from", help="pin successful turns from a failed plan")
     sub.add_argument("--rounds", type=int, required=True)
     sub.add_argument("--cap-nusd", type=int, required=True)
@@ -161,6 +166,7 @@ def main():
                         if args.role_tokens
                         else None,
                         local_search=args.local_search,
+                        local_close=args.local_close,
                         continue_from=args.continue_from,
                         brief=providers.parse(args.brief.read_bytes())
                         if args.brief

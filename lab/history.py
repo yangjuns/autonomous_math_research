@@ -13,6 +13,9 @@ def initialize(s):
     CREATE TABLE IF NOT EXISTS cohort_leases(
       operation TEXT PRIMARY KEY REFERENCES model_calls(id),
       cohort TEXT NOT NULL, plan TEXT NOT NULL, expiry REAL NOT NULL);
+    CREATE TABLE IF NOT EXISTS cohort_throttle(
+      cohort TEXT PRIMARY KEY, slots INTEGER NOT NULL, resume_at REAL NOT NULL,
+      successes INTEGER NOT NULL, blocked_http INTEGER);
     CREATE TABLE IF NOT EXISTS verifier_reports(
       digest TEXT PRIMARY KEY, at REAL, report TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS research_steps(

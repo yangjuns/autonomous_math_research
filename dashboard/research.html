@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P vs NP · 研究资料</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/road.css"><link rel="stylesheet" href="/atlas.css"><script defer src="/road.js"></script><script defer src="/app.js"></script><script defer src="/sync.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<!-- site navigation -->
+<div class="sync"><span id="connection" role="status">正在连接</span><button id="refresh" title="立即刷新" aria-label="立即刷新"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div class="row title"><h1>P vs NP 研究资料</h1><a href="#journey">入门讲解 ↓</a></div>
+<section id="directions" aria-labelledby="branch-title">
+<div class="row branch-top">
+  <h2 id="branch-title"><strong>{{branch-count}}</strong> 条研究方向</h2>
+  <a href="/#roadmap" id="reviewed">查看最终复核 ↗</a>
+</div>
+<div class="branch-board">
+  <div class="branch-body">
+    <div id="branch-tree" role="group" aria-label="按学科选择方向">
+      <!-- branch buttons -->
+    </div>
+    <article id="branch-detail" aria-live="polite">
+      <div id="branch-path"></div><h3 id="branch-question"></h3>
+      <p><b>已有证据</b><span id="branch-result"></span></p>
+      <p><b>待验证</b><span id="branch-next"></span></p>
+      <p><b>停止条件</b><span id="branch-stop"></span></p>
+      <p><b>还缺什么</b><span id="branch-missing"></span></p>
+      <div class="row"><a id="branch-note" href="/notes/direct">核对实验 ↗</a><a id="branch-reading" href="/atlas#算法">相关文献 ↗</a></div>
+    </article>
+  </div>
+  <p class="small" id="branch-notes">研究方向可能重叠，数量不计入证明进度。</p>
+  <div class="row branch-links"><a href="/notes/branches">五项实验记录 ↗</a><a href="/architecture">研究流程 ↗</a><a href="/#ledger" id="trial-link">费用明细 ↗</a></div>
+  <details id="cloud-report" data-batch="3358b46ad904">
+    <summary>12 月 15 日实验记录</summary>
+    <p>100 项云端任务已结束，9 项超过同题本地结果。</p>
+    <p>6 个方向同时发出请求，峰值 100 个在途。全批用时 170 秒，登记 $7.53。点方向可看研究问题。</p>
+    <table aria-label="各方向云端任务逐题复核">
+      <thead><tr><th scope="col">方向</th><th scope="col">发出</th><th scope="col">完整</th><th scope="col">达标</th><th scope="col">超原值</th><th scope="col">超本地</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="#direct-sat">3-SAT</a></th><td>20</td><td>17</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><th scope="row"><a href="#coloring">图三染色</a></th><td>10</td><td>8</td><td>2</td><td>2</td><td>0</td></tr>
+        <tr><th scope="row"><a href="#cycle">哈密顿回路</a></th><td>10</td><td>10</td><td>4</td><td>3</td><td>0</td></tr>
+        <tr><th scope="row"><a href="#clique">团问题</a></th><td>20</td><td>17</td><td>4</td><td>4</td><td>4</td></tr>
+        <tr><th scope="row"><a href="#subset">子集和</a></th><td>20</td><td>15</td><td>5</td><td>5</td><td>2</td></tr>
+        <tr><th scope="row"><a href="#direct-circuit">电路下界</a></th><td>20</td><td>18</td><td>4</td><td>4</td><td>3</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">合计</th><td>100</td><td>85</td><td>19</td><td>18</td><td>9</td></tr></tfoot>
+    </table>
+    <p>达标需通过程序核验并达到出题时的对照值。18 项超过原值，换用同题本地程序重新比较，9 项仍然领先。这里只比较有限样例，不计入最终证明。</p>
+    <p><b>另有两次云主机实验</b> · <a href="#resolution">消解证明</a></p>
+    <p>16 vCPU 主机检查 1,691 个样本，用时 11.9 秒。1 个候选通过本地检查，尚未形式化。从启动到回收约 165 秒。</p>
+    <p>30 vCPU 主机加测固定任意两个变量的情形。8.0 秒检查 1,536 张图，12 张触及计算限制。本地将容量提高到 4 倍复查，仍未筛出候选。整轮从启动到回收约 162 秒。两台主机和启动盘均已删除，云账单另计。</p>
+  </details>
+</div>
+</section>
+<details class="records-panel" id="records-intro"><summary>入门讲解与问题清单</summary>
+<section class="journey" id="journey" aria-label="从验证答案到解决 P 与 NP 问题">
+<div class="lead">
+<div><h2>检查答案很快，找到答案也一定很快吗？</h2>
+<p><a href="#directions">本所研究方向 ↑</a> · <a href="/results#paper">已核验论文 ↗</a> · <a href="/atlas">学术文献 ↗</a></p></div>
+<div class="coverage"><strong id="knowledge"></strong><div><b id="fraction"></b><br><button id="how">查看问题清单</button></div></div>
+</div>
+<div class="goals">
+  <p><b>P = NP</b>给出一个多项式时间算法，能解出某个 <a href="https://courses.engr.illinois.edu/cs374AL1/sp2024/exams/cover_fin_dres.pdf#page=2" target="_blank" rel="noreferrer">NP 完全问题 ↗</a> 的所有输入。</p>
+  <p><b>P ≠ NP</b>证明至少有一个 NP 问题不存在多项式时间算法。</p>
+</div>
+<div class="map" id="map">
+<div class="legend"><span>● 学界已有答案</span><span>◇ 本地实验</span><span>┄ 尚未解决</span></div>
+<div id="chart"><svg id="tracks" aria-hidden="true" preserveAspectRatio="none"></svg></div>
+<div class="mapFoot">线条表示研究方向，长度不代表剩余工作量</div>
+</div>
+<div class="tour">
+<div class="controls">
+<button id="play" class="primary">▶ 播放讲解</button>
+<button id="prev" aria-label="上一步">‹</button><span id="position"></span><button id="next" aria-label="下一步">›</button>
+<select id="speed" aria-label="演示速度"><option value="20000">慢速</option><option value="14000" selected>正常</option><option value="5200">快速</option></select>
+<button id="locate">查看研究命题 ↑</button>
+</div>
+<div class="timer" aria-hidden="true"><div id="elapsed"></div></div>
+<article id="script" aria-live="polite">
+<div class="caption"><span id="relation"></span><h2 id="question"></h2></div>
+<p id="answer"></p><div id="sequence"></div>
+<div class="consequence" id="gap"></div>
+<div id="sources"></div>
+</article>
+</div>
+<details id="mathMetric"><summary>这 8 个问题，哪些已经有答案？</summary>
+<p>这份清单帮助理解基本概念，题数与证明进度无关。本地实验单独展示。两道开放题有联系，任一道都可能需要全新思路。</p>
+<div id="checklist"></div>
+<p>知识清单按 2026 年 12 月 15 日的资料整理。实验记录每 5 秒刷新，学术结论需要核实后更新。</p>
+</details>
+</section>
+</details>
+<details class="records-panel" id="records-examples"><summary>既有路线、文献与示例</summary>
+<section class="panel transfer" id="width-directions">
+<div class="row"><h2>2-SAT 化简路线的下一步验证</h2><a href="/atlas">浏览全部方向 →</a></div>
+<div class="chain">
+<div><b>寻找反例</b><h3>让不同子句共用变量</h3><p>余下 60 种投影都构造出了例子。各用独立变量时，固定问 41 次，自适应问 14 次。接下来要查共用变量时差距能否更大。</p><a href="/notes/guard-exact">查看必要条件 ↗</a></div>
+<div><b>收紧上界</b><h3>检查能否降到 9.8 倍</h3><p>原推导为 9.95 倍，<a href="/notes/parameter-check">新参数</a>给出待复核的 9.944 倍。下一步找出舍入估计中损失最大的区间，逐一核对。9.8 是待检验的目标。</p><a href="/notes/rounding3">查看上界推导 ↗</a></div>
+<div><b>加速核验</b><h3>检验不同结构的算例</h3><p>五个重复块只需求解一次。还要测试不规则、没有重复块的输入，分清哪些节省来自筛选，哪些来自复用。</p><a href="/notes/flowers">查看对照实验 ↗</a></div>
+</div></section>
+<section class="panel transfer" id="transfer">
+<div class="row"><h2>哪些工作可以直接接着做？</h2><a href="/atlas#near">查看最相关的研究 ↗</a></div>
+<p class="small">新实验把 5,164 条固定选择约束降到 1,140 条，精确复算最优值为 79。<a href="/notes/flowers">核对计算 ↗</a> · <a href="/atlas#tensor">张量研究与本地实验的联系 ↗</a></p>
+<div class="chain">
+<div><b>已有定理</b><h3>三个变量，至少选一个</h3><p>2004 年已有论文说明，想把每条规则缩短到两项，预先选定的问题必须命中其中每组三个变量。</p><a href="https://ac.tuwien.ac.at/files/pub/nishimura-ragde-szeider-2004.pdf#page=7" rel="noreferrer" target="_blank">查看原文第 7 页 ↗</a></div>
+<div><b>借用现成方法</b><h3>用着色减少测试次数</h3><p>2005 年的图覆盖数组给出了构造测试输入的方法。给没有冲突的变量分配同一种颜色，就能复用同一列测试。</p><a href="https://doi.org/10.1016/j.jctb.2005.03.005" target="_blank" rel="noreferrer">Meagher 与 Stevens ↗</a></div>
+<div><b>本地推导 · 待独立复核</b><h3>排除一类无法超过五倍的例子</h3><p>只看四项、五项规则中正反都出现过的变量。在同一五项规则里出现就连线。若四种颜色就能让相邻点不同色，固定成本最多为自适应成本的五倍。</p><a href="/notes/guard" target="_blank">查看推导与检查 ↗</a></div>
+</div>
+<p class="small">若能用五种颜色，在 40 种可能的双变量取值条件里，还必须用到至少 36 种，才有机会超过五倍。恰好 36 种时，91,390 种组合只剩 60 种待查。<a href="/notes/guard-exact">查看五色筛选证明 ↗</a> 另一个方向借用后门 DNF，把最优查询树问题转成逐个输入求最小命中集。<a href="/notes/terms" target="_blank">查看转换和七变量例子 ↗</a></p>
+</section>
+<section class="panel hands">
+<div>
+<h2>亲手试一试，化简到 2-SAT 会遇到什么瓶颈？</h2>
+<p>假设每条规则用三个全新的变量，只需其中一个为真。直接把所有变量设为真，题就解开了。但如果坚持先把每条规则缩到两项，就得逐条提问。</p>
+<label for="clauses">互不重叠的规则数 <b id="howMany"></b></label>
+<input type="range" min="1" max="24" value="6" id="clauses">
+</div>
+<div class="demo"><div id="blocks"></div><p id="cost"></p><small>每个方块代表一条规则，亮点代表要问的变量。</small></div>
+</section>
+</details>
+<details class="records-panel" id="records-tests"><summary>历史实验、费用与原始记录</summary>
+<section class="scoreboard panel" id="experiments" aria-labelledby="score-title">
+<div class="row"><h2 id="score-title">本轮对照实验</h2><span id="run-period"></span></div>
+<dl class="indicators">
+<div><dt>测试题达标率</dt><dd id="goals-met">—</dd><dd id="goal-count"></dd></div>
+<div><dt>平均每天推进</dt><dd><span id="daily-rate">—</span><span class="unit"> 个百分点</span></dd><dd id="recent-rate"></dd></div>
+<div><dt>每推进 1 个百分点</dt><dd id="unit-cost">—</dd><dd id="unit-note"></dd></div>
+</dl>
+<div class="scope"><p><b>对照实验统计。</b> 这些数字只衡量本轮测试题的达标情况。</p>
+<button id="formula-toggle" aria-expanded="false" aria-controls="formula">怎么算的？</button></div>
+<div id="formula" hidden>
+<p>两组做同一道题，任一组达标就计一次。证明题需通过核验，指定反例题需推翻目标，改进下界题需严格超过原值。试跑题不计入题数。</p>
+<p id="rate-explanation"></p><p id="cost-explanation"></p>
+</div>
+</section>
+<div class="layout" id="results">
+<section class="panel results">
+<div class="row"><h2>我们在简化逻辑题上做到了什么？</h2><button id="expand">全部展开</button></div>
+<p class="intro">想象在做一道逻辑题。可以提前定好要问哪些问题，也可以听完回答再决定下一问。我们研究的是，后一种办法最多能省多少次提问。</p>
+<div id="bounds" class="small"></div><div id="findings"></div>
+<div class="links"><a href="/notes/width" target="_blank">宽度 5 的证明 ↗</a><a href="/notes/consistency" target="_blank">新下界 ↗</a><a href="/notes/rounding3" target="_blank">新上界 ↗</a><a href="/notes/depth" target="_blank">深度 4–5 ↗</a><a href="/notes/depth6" target="_blank">深度 6 ↗</a><a href="/notes/depth7" target="_blank">深度 7 ↗</a><a href="/notes/lemma" target="_blank">Lean 引理 ↗</a></div>
+</section>
+<aside>
+<section class="panel">
+<div class="row"><h2>对照实验进度</h2><span id="state">读取中</span></div>
+<div class="row metric"><strong id="percent">—</strong><span id="count"></span></div>
+<div class="bar"><div id="filled"></div></div>
+<p class="small">只统计已评分的实验，包含失败记录。试跑单列。</p>
+<div id="reason"></div>
+<div id="stages"></div>
+<details class="more"><summary>查看分组胜负与试跑记录</summary><div id="pairs"></div></details>
+</section>
+<section class="panel">
+<div class="row"><h2>Step 4 费用</h2><span class="muted">上限 $150</span></div>
+<div id="money"></div>
+<p class="small">含试跑和验证。预留款未计入已知费用，实际扣费以账单为准。</p>
+</section>
+<section class="panel"><h2>离线研究动态</h2><div id="activity"></div><p class="small">显示最近的文件更新时间。搜索和修改文件本身不计作新证明。</p></section>
+</aside>
+</div>
+<section class="panel archive" id="archive">
+<div class="row"><h2>证明与实验记录</h2><span id="size"></span></div>
+<p class="intro"><span id="totals"></span>同一道题可能被多次解决，测试题不计作新发现。点击记录可看原文。</p>
+<div class="filters"><select id="kind" aria-label="按成果筛选"><option value="all">所有记录</option><option value="lean">机器核验的证明</option><option value="sat">已核验的例子</option><option value="other">其余实验</option></select><select id="stage" aria-label="按阶段筛选"></select><input type="search" id="search" placeholder="搜索题目或公式" aria-label="搜索题目或公式"></div>
+<div id="records"></div><button id="more">加载更多</button>
+</section>
+</details>
+<footer class="row"><span>本机面板 · 实验数据每 5 秒刷新</span><span id="updated"></span></footer>
+</main></body></html>

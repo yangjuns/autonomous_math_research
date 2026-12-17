@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定理与假设图谱 · P vs NP</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/graph.css">
+<script defer src="/graph-layout.js"></script>
+<script defer src="/graph.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<!-- site navigation -->
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><h1>定理与假设图谱</h1>
+      <p id="totals" role="status">正在读取 P vs NP 命题库…</p>
+    </div>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="search" type="search" autocomplete="off" placeholder="搜索命题、符号或 Lean 名称" aria-label="搜索全部命题" aria-controls="matches">
+      <div id="matches" hidden aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
+  <section class="workspace" aria-label="交互图谱">
+    <div class="map">
+      <div class="toolbar">
+        <div class="segments" id="categories" aria-label="命题库分类"></div>
+        <select id="topic" aria-label="选择子图"></select>
+        <button id="showReferences" hidden aria-pressed="false">背景引用</button>
+      </div>
+      <div id="routeBar" hidden>
+        <div id="pathStrip" aria-live="polite"></div>
+      </div>
+      <div id="viewport" tabindex="0" aria-label="关系图，可拖动或滚动。点选命题查看全文和依据">
+        <svg id="network" role="group" aria-label="命题关系图"></svg>
+      </div>
+      <div class="under">
+        <div class="legend">
+          <span><i class="box theorem"></i>定理</span>
+          <span><i class="box hypothesis"></i><span id="hypothesisKey">假设</span></span>
+          <span id="arrowKey"></span>
+        </div>
+        <div class="zoom">
+          <button id="minus" aria-label="缩小" title="缩小">−</button>
+          <button id="fit" aria-label="适应画布" title="适应画布"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button>
+          <button id="plus" aria-label="放大" title="放大">+</button>
+        </div>
+      </div>
+    </div>
+    <div id="dock">
+      <section id="inspector" aria-label="命题详情">
+        <div class="detailHead"><span id="kind"></span><button id="close" aria-label="关闭详情">×</button></div>
+        <div id="detail" aria-live="polite"></div>
+      </section>
+    </div>
+  </section>
+  <p id="guide">点选节点看完整命题，点选箭头查推导依据。双向箭头合并了两个方向的蕴含。</p>
+  <details id="sources"><summary>收录范围与数据来源</summary>
+    <p>实线箭头 A → B 表示在所列定义与条件下，若 A 成立就能推出 B。双向实线表示等价。虚线标出还需要证明的步骤，可能是未证的逆向推理，也可能是从局部问题到目标尚缺的构造或归约。只沿实线计算推论。P = NP 与 P ≠ NP 互为否定，两个假设均未解决。</p>
+    <p>经典命题依据 <a href="https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf" target="_blank" rel="noreferrer">Cook 的问题说明</a>、<a href="https://arxiv.org/pdf/2609.18261#page=9" target="_blank" rel="noreferrer">NP 完全问题归约图</a> 和各节点列出的文献整理。归约与算法存在性的推理方向相反。外部文献定理与本所复编的 Lean 定理分列。</p>
+    <p>Lean 子图收录<a href="https://github.com/yangjuns/lean-complexity-notes/releases/tag/v1.11.0" target="_blank" rel="noreferrer">本所公开合集 v1.11.0</a> 的 200 项审计目标，合并复用声明后有 188 个定理节点。192 条点线从被引用的定理指向引用它的证明，同一对定理的直接引用只计一次。单条引用不足以说明前者单独推出后者。</p>
+    <p>假设池收录五批历史研究问题的公开题名和引用。点线从背景定理指向引用它的研究问题。每题另列研究目的和仍缺的论证，涵盖<a href="/research#unary-diagonal">一元对角化</a>和<a href="/research#projection">受限表示</a>。某条路线失败不能推出另一种假设。历史题目可能已经判停，当前任务见<a href="/architecture#research-flow">研究流程</a>。图谱不计入最终证明进度。</p>
+  </details>
+</main>
+<dialog id="sheet" aria-label="命题详情"></dialog>
+</body></html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=Confirm the next automatic Lean VM launch, verification and deletion
+ConditionPathExists=%h/math_research/.lab/cloud-trial/lean-demand/next-verification.json
+
+[Service]
+Type=simple
+WorkingDirectory=%h/math_research
+Environment=CLOUDSDK_CORE_DISABLE_PROMPTS=1 WSL_INTEROP=/run/WSL/1_interop
+ExecStart=/usr/bin/python3 -B -m tools.lean_watch
+Restart=on-failure
+RestartSec=20
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

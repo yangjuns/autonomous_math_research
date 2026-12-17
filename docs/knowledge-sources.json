@@ -1,0 +1,247 @@
+[
+  {
+    "title": "Information in propositional proofs and algorithmic proof search",
+    "url": "https://arxiv.org/abs/2104.04711",
+    "source": "arXiv",
+    "at": 1797451628,
+    "scope": "Jan Krajíček，v3 摘要。允许选择证明系统时，时间最优的证明搜索与 p 最优系统的存在等价。文中还区分短证明的存在与找到该证明所需的信息，不能据此推断一般证明长度下界。",
+    "reviewed": true
+  },
+  {
+    "title": "On the computational complexity of finding hard tautologies",
+    "url": "https://arxiv.org/abs/1212.1789",
+    "source": "arXiv",
+    "at": 1797451628,
+    "scope": "Jan Krajíček，v2 第 2 页。长度至少 k、从一元 k 多项式时间生成的序列上没有多项式证明长度上界，与该系统在证明长度意义下非最优相联系。区分这项要求和单纯存在超多项式下界，不能直接从存在性推出统一构造。",
+    "reviewed": true
+  },
+  {
+    "title": "A Little Derandomization Goes a Long Way: Unconditional Circuit Lower Bounds using Low-Degree PIT",
+    "url": "https://eccc.weizmann.ac.il/report/2026/313/",
+    "source": "ECCC",
+    "at": 1797448203,
+    "scope": "Nikolai Chukhin、Karthik Gajulapalli、Alexander Golovnev 与 Ivan Mihajlin（2026），TR26-313 定理 1。报告给出至少一个成立的两项结论，即 NE ⊈ SIZE[2ⁿ/(2n)] 或整数上无常数算术电路的 VP⁰ 与 VNP⁰ 不等。只有取布尔分支时，文中填充论证才给出每个固定 k ≥ 1 都有 NP ⊈ SIZE[nᵏ]。报告未单独确立该分支，逐个 k 的结论也未指定同一 NP 语言。",
+    "reviewed": true
+  },
+  {
+    "title": "Constant-Probability Witness Isolation Implies NP ⊆ P/poly",
+    "url": "https://arxiv.org/abs/2609.29302",
+    "source": "arXiv",
+    "at": 1797448187,
+    "scope": "Sebastian Ben Daniel（2026），预印本定义 2.1 与定理 1.1。随机非均匀多项式规模变换须保留原变量，并对所有输入和种子都只删解。固定 0 < ε ≤ 1，若所有充分大描述长度上，每个解集为非空仿射子空间且大小至多 2^⌊2/ε⌋ 的电路都有至少 ε 的概率恰剩一个解，则 NP ⊆ P/poly。仅有逆多项式成功率不能直接套用这一定理，结论也未给出统一 P 算法。",
+    "reviewed": true
+  },
+  {
+    "title": "Mahaney's theorem — CslibFrontier/Computability/Complexity/Classes/Sparse/Mahaney.lean",
+    "url": "https://github.com/cslib-community/cslib-frontier/blob/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Computability/Complexity/Classes/Sparse/Mahaney.lean",
+    "source": "GitHub",
+    "at": 1797448153,
+    "scope": "cslib-community/cslib-frontier，提交 7c25159。Mahaney.SAT_mem_P 要求 SAT 在给定编码下可多项式时间多对一归约到稀疏集合，进而 NPHard.P_eq_NP_of_mem_SPARSE 由稀疏目标的 NP 困难性推出 P = NP。单有一元性或 NP 成员资格都不能给出所需归约。核对了固定版本的声明与引用，未本地编译其依赖。",
+    "reviewed": true
+  },
+  {
+    "title": "Polynomial-Time Axioms of Choice and Polynomial-Time Cardinality",
+    "url": "https://arxiv.org/abs/2301.07123",
+    "source": "arXiv",
+    "at": 1797448120,
+    "scope": "Joshua A. Grochow（2023），定义 3.1 与命题 3.4(1)、3.8(2)。要求统一 NP 关系的每个截面至少有一个元素，其长度位于两个固定的正次数多项式界之间。对此类关系普遍存在全域 NPSV 选择函数，等价于所有全域 NPMV 函数都可细化为全域 NPSV 函数，也等价于对所有截面两两不交的此类关系都存在逐截面恰取一点的 NP 集合。命题未断言这些假设成立，也未涵盖允许空截面的情形。",
+    "reviewed": true
+  },
+  {
+    "title": "The Shrinking Property for NP and coNP",
+    "url": "https://eccc.weizmann.ac.il/report/2008/029/",
+    "source": "ECCC",
+    "at": 1797448120,
+    "scope": "Christian Glaßer、Christian Reitwießner 与 Victor Selivanov（2008），TR08-029 定理 3.1 与推论 3.3。任意两个 NP 集合都可分别缩成不交的 NP 子集并保持原并集，当且仅当每个 NPMV 函数都有保持定义域的 NPSV 细化。该普遍假设允许部分函数，并蕴含多项式层级坍缩。只对一个一元关系取得单值输出，不能反推这个普遍假设。",
+    "reviewed": true
+  },
+  {
+    "title": "Generalizations of the Hartmanis-Immerman-Sewelson Theorem and Applications to Infinite Subsets of P-Selective Sets",
+    "url": "https://eccc.weizmann.ac.il/report/2008/027/",
+    "source": "ECCC",
+    "at": 1797448120,
+    "scope": "Till Tantau（2008），TR08-027 定理 3.1(2) 及引理 3.2–3.4。无预言机时，E = NE、一元 NP 语言全在 P 中、所有一元输入的 NPFewV 函数都能由 FP 输出完整值集，三者等价。多项式界针对不同输出的个数，取得一个合法值不足以符合完整列举要求。该等价未构造属于 NP 且不属于 P 的一元语言。",
+    "reviewed": true
+  },
+  {
+    "title": "A Lean-Verified Proof That CPT+WSC+Rank Is a Proper Subset of PTIME",
+    "url": "https://arxiv.org/abs/2612.21673",
+    "source": "arXiv cs.CC",
+    "version": 2,
+    "at": 1797448572,
+    "scope": "核对 v2 摘要。研究带选择与秩运算的特定逻辑对无序结构的表达能力，定量应用仍需读正文。未复编证明，不能当作一般电路下界。",
+    "reviewed": true
+  },
+  {
+    "title": "An Explicit and Optimal Separation of BPP from NP in Number-on-Forehead Communication Complexity",
+    "url": "https://arxiv.org/abs/2612.17397",
+    "source": "arXiv cs.CC",
+    "version": 2,
+    "at": 1797448572,
+    "scope": "核对 v2 摘要。固定至少三人的额头通信模型，比较随机通信与非确定性通信成本，不是通常图灵机时间类的分离。",
+    "reviewed": true
+  },
+  {
+    "title": "Separating $\\mathbf{P}$ and $\\mathbf{NP}$ under the Algebraic Semantic Framework",
+    "url": "https://arxiv.org/abs/2405.15790",
+    "source": "arXiv cs.CC",
+    "version": 2,
+    "at": 1797448572,
+    "scope": "核对 v2 摘要。作者采用 CBTM 和 IVM 等语义，不能直接移作本所标准图灵机模型下的分离。",
+    "reviewed": true
+  },
+  {
+    "title": "feat(PvsNP): add the conditional unary verifier criterion (#10176)",
+    "url": "https://github.com/google-deepmind/formal-conjectures/commit/35dca3eb55582c0f714cc5dc5984c6d63dbee924",
+    "source": "GitHub DeepMind",
+    "commit": "35dca3eb55582c0f714cc5dc5984c6d63dbee924",
+    "at": 1797448572,
+    "scope": "核对固定提交摘要。统一多项式验证器、短见证与规格是条件，提交只新增条件判据。仍须给出满足条件的验证器。",
+    "reviewed": true
+  },
+  {
+    "title": "Prove the encoded input length for NP verifiers (#10112)",
+    "url": "https://github.com/google-deepmind/formal-conjectures/commit/9915728ad82b23b1ee7e6d2c33a6a714741c230e",
+    "source": "GitHub DeepMind",
+    "commit": "9915728ad82b23b1ee7e6d2c33a6a714741c230e",
+    "at": 1797448572,
+    "scope": "核对固定提交摘要。特定编码把输入及证书原长 n、m 映为 6n+3m+1 位，支持长度核算。没有构造分离验证器。",
+    "reviewed": true
+  },
+  {
+    "title": "Circuit lower bounds in bounded arithmetics",
+    "url": "https://doi.org/10.1016/j.apal.2014.08.004",
+    "source": "Annals of Pure and Applied Logic",
+    "at": 1797453423,
+    "scope": "Ján Pich，2015。作者稿第9页 DCE 检查判定电路在限制赋值下的局部矛盾。确定性判定位可直接读出，不能由此把父式不存在短证书降为存在性检验。",
+    "reviewed": true
+  },
+  {
+    "title": "Recursive Jump Operators and Optimal Proof Systems",
+    "url": "https://doi.org/10.4230/LIPIcs.ICALP.2026.88",
+    "source": "ICALP 2026",
+    "at": 1797454914,
+    "scope": "Fabian Egidy，§1.2、推论 33。存在一个预言机，相对于它，多项式层级无限且重言式没有最优证明系统，也没有递归跳跃算子。单纯缺少最优系统不足以用相对化论证统一产生更强系统。该结论限于预言机世界。",
+    "reviewed": true
+  },
+  {
+    "title": "The SPARSE-Relativization Framework and Applications to Optimal Proof Systems",
+    "url": "https://arxiv.org/abs/2602.02294",
+    "source": "arXiv",
+    "at": 1797454914,
+    "scope": "Fabian Egidy，推论 38，第 20 页。相对于文中构造的预言机，多项式层级无限，而 PSPACE 中的非空集合具有多项式时间最优证明系统。证明最优性并不提供统一多项式证长界。不能将该构造外推成无条件结论。",
+    "reviewed": true
+  },
+  {
+    "title": "Ramsey-nice families of graphs",
+    "url": "https://arxiv.org/abs/1708.07369",
+    "source": "arXiv",
+    "at": 1797455504,
+    "scope": "Aharoni、Alon 等，第 5 节第 14 页。三部三一致 d 正则简单超图，每部大小 m 为 3d/2 向下取整，构造最大匹配为 d。d=3 时为四分之三。原构造的两条边可共用两个点，扩大规模取不交副本，未给出常数扩张下同一界。",
+    "reviewed": true
+  },
+  {
+    "title": "On the simulation order of proof systems",
+    "url": "https://www.researchgate.net/publication/220694077_On_the_simulation_order_of_proof_systems",
+    "source": "博士论文",
+    "at": 1797456673,
+    "scope": "Jochen Messner，§6.3，引理 6.18、定理 6.20、推论 6.21。按输出长度划分间隔，把正规语言的模有限差包含序嵌入严格模拟区间，保持并交与端点。文中提及更广间隔集的可判定性。不能把区间稠密或任意可数偏序嵌入另称新定理，也不能据此断言已处理所有承诺编码的有效归约。",
+    "reviewed": true
+  },
+  {
+    "title": "Complexity of equivalence relations and preorders from computability theory",
+    "url": "https://www.cs.auckland.ac.nz/~nies/papersnew/Ianovski_et_al_complexity_equrels.pdf",
+    "source": "作者存档",
+    "at": 1797456673,
+    "scope": "Ianovski、Miller、Ng、Nies，定理 4.9。二次时间语言的几乎包含在可计算逐项归约下是 Σ⁰₂ 完全预序。与模拟区间中的模有限差嵌入相邻，需核对编码、有效性和时钟。定理本身不涉及具体命题证明系统。",
+    "reviewed": true
+  },
+  {
+    "title": "Toward a Characterization of Simulation Between Arithmetic Theories",
+    "url": "https://arxiv.org/abs/2604.27787",
+    "source": "arXiv",
+    "at": 1797456673,
+    "scope": "Hunter Monroe，第16至17页，推论3.13。把最优证明系统不存在与对各可靠理论的有限一致性长度条件联系起来。利用精确 Busy Beaver 值的命题有阈值和非有效参数，文中未无条件给出普遍下界。",
+    "reviewed": true
+  },
+  {
+    "title": "Hard Instances for Strong Semantic Proof Systems: CNFs for Depth-Four PC and Deep Instances for AC0[2]-Frege",
+    "url": "https://eccc.weizmann.ac.il/report/2026/316/",
+    "source": "ECCC",
+    "at": 1797456673,
+    "scope": "Alekseev 等，TR26-316，第1页。对特定公式给出 F₂ 上语义深度三多项式演算的指数界和深度四的超多项式界。固定深度 d≥2 的语义 AC⁰[2]-Frege 结果用深度 d 输入，不能直接与宽三输入的句法反驳等同。",
+    "reviewed": true
+  },
+  {
+    "title": "Exponential Lower Bounds for AC⁰[p]-Frege on Tseitin Formulas",
+    "url": "https://arxiv.org/abs/2612.22450",
+    "source": "arXiv",
+    "at": 1797456673,
+    "scope": "Mingkun Xiao，v1，定理1.1、命题3.2、引理4.1、5.1、5.2。公式宽度至多三，N=3qb(b−1)/2，句法规则及树节点计数见§2.2，已给指数 1/(200d)。提高稳定半径必须同时控制所有小扰动、旋转取整及好点比例。该预印本不是一般证明系统下界。",
+    "reviewed": true
+  },
+  {
+    "title": "AC0P-Frege, ModTree and the quantitative bound",
+    "url": "https://github.com/CAIMEOX/AC0P-Frege",
+    "source": "GitHub",
+    "at": 1797456673,
+    "scope": "作者的 Lean 4 仓库。README 指向 ModTree.for_every_prime 和重放说明。提交 28f4fcd2 的 ModFrege/Graph.lean 提供带 Round 和 8D≤b 前提的参数化接口。未在本所重编，也未确认更大半径前提。",
+    "reviewed": true
+  },
+  {
+    "title": "Beta ensembles, stochastic Airy spectrum, and a diffusion",
+    "url": "https://arxiv.org/abs/math/0607331",
+    "source": "arXiv",
+    "at": 1797458090,
+    "scope": "Ramírez、Rider、Virág，式(1.1)、定理1.1、命题3.5。β=2时按归一化GUE换算，前两特征值联合收敛且极限严格有序，支持固定失败预算的谱隙下界，未给这里所需的显式收敛速率。",
+    "reviewed": true
+  },
+  {
+    "title": "Eigenvector Distribution of Wigner Matrices",
+    "url": "https://arxiv.org/abs/1102.0057",
+    "source": "arXiv",
+    "at": 1797458090,
+    "scope": "Knowles、Yin，备注1.8–1.9。酉不变模型中按独立相位约定可用Haar特征向量。取模只用原顶线，不能推断删除后选出的极大线也服从同一分布。",
+    "reviewed": true
+  },
+  {
+    "title": "Lower Bounds for Polynomial Calculus with Extension Variables over Finite Fields",
+    "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CCC.2023.7",
+    "source": "CCC",
+    "at": 1797458090,
+    "scope": "Impagliazzo、Mouli、Pitassi，CCC 2023，摘要。有限域多项式演算的扩展限制按每个扩展量依赖的原变量个数计，κ 为对数阶。原公式、演算和代价尺度与句法模计数 Frege 的多线性次数界不同，不直接比较指数或声称更强。",
+    "reviewed": true
+  },
+  {
+    "title": "On bounded depth proofs for Tseitin formulas on the grid; revisited",
+    "url": "https://arxiv.org/abs/2209.05839",
+    "source": "arXiv",
+    "at": 1797459497,
+    "scope": "Håstad、Risse，§3.1–3.3。网格 Tseitin 的仿射限制先选中心和路径，再赋背景边值并用较小图的路径变量替代原变量。缩图和沿路径共享变量已有先例。须另核模计数句法、图族、允许门族与共同降次的定量差异。",
+    "reviewed": true
+  },
+  {
+    "title": "Res(log) Proves Bounded-Depth Frege Lower Bounds",
+    "url": "https://eccc.weizmann.ac.il/report/2026/055/",
+    "source": "ECCC",
+    "at": 1797462073,
+    "reviewed": true,
+    "scope": "Ben Davis、Robert Robere，TR26-055。核读官方摘要。对象是有限长度、单行规模受限的普通有界深度 Frege 对鸽巢原理反驳的存在性编码，给出 Res(log) 中对此编码的反驳。区分在弱系统中证明特定下界与加强原系统的下界。未核对全文，不直接应用于模门、Tseitin 或本所的辅助合取门。"
+  },
+  {
+    "title": "Hard examples for the bounded depth Frege proof system",
+    "url": "https://link.springer.com/article/10.1007/s00037-002-0172-5",
+    "source": "Springer",
+    "at": 1797463204,
+    "scope": "Eli Ben-Sasson，期刊摘要和会议版第 5 节。扩展变量消去的逐式替换允许深度增加至多 2，Match 应用为 d+10。定理 5.5 的转录缺字，不从转录抄录精确参数。能否保留模门、原深度和多项式树大小仍待核实。会议版 https://www.academia.edu/2873902/Hard_examples_for_bounded_depth_frege",
+    "reviewed": true
+  },
+  {
+    "title": "Failure of the strong feasible disjunction property",
+    "url": "https://arxiv.org/abs/2604.04830",
+    "source": "arXiv",
+    "at": 1797469074,
+    "reviewed": true,
+    "scope": "Jan Krajíček，v3，摘要、引言与第一节。强可行析取性质允许任意多项互不共享原子的析取，证明长度的多项式界与项数无关。强系统取扩展 Frege 加一个多项式时间可识别的重言式公理集及其代换。文中援引每个普通证明系统都可被某个强系统多项式模拟。文中否定该性质需要两个未证的计算复杂性假设，本所不采用这两个假设。只用定义与适用范围，不把条件定理当作无条件分离。"
+  }
+]

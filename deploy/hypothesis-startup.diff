@@ -1,0 +1,22 @@
+--- a/tools/hypothesis_pool.py
++++ b/tools/hypothesis_pool.py
+@@ -147,7 +147,18 @@
+             from tools.study_close import checked_prior
+             checked_prior(p, time.time())
+             continue
+-        r = status._report(p, previous, time.time())
++        root, _, _ = status._approval(p, previous, time.time())
++        with status.review_integrity._ledger(root) as db:
++            version = db.execute('PRAGMA data_version').fetchone()
++            try:
++                r = status._report(p, previous, time.time())
++            except ValueError:
++                if db.execute('PRAGMA data_version').fetchone() == version:
++                    raise
++                # A concurrent commit crossed this first cutoff. Keep that
++                # order in both seat checks. Never admit on the failed read.
++                prior.append((p, previous))
++                continue
+         if r['active'] or r['held'] or _terminal(r) != r['total']:
+             prior.append((p, previous))
+     stopped = Event()

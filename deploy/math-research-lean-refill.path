@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for approved Lean revisions immediately on catalogue updates
+
+[Path]
+PathChanged=%h/math_research/tools/lean_queue_refill.py
+PathChanged=%h/math_research/tools/lean_queue_sources.py
+Unit=math-research-lean-refill.service
+
+[Install]
+WantedBy=default.target

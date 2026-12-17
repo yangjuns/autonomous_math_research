@@ -1,0 +1,14 @@
+[Unit]
+Description=Dispatch previously unissued steps of the current approved P vs NP study
+After=network-online.target
+ConditionPathExistsGlob=%h/math_research/.lab/separation-*.json
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -u -m tools.separation
+TimeoutStartSec=4h
+UMask=0077
+NoNewPrivileges=yes
+LimitCORE=0
+[Install]
+WantedBy=default.target

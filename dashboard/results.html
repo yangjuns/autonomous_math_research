@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>本所成果 · 数学研究室</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/results.css">
+  <script defer src="/results.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+<!-- site navigation -->
+</div></header>
+<main class="wrap">
+  <div class="row title">
+    <h1>本所成果</h1>
+    <a href="#research-updates">最近记录 ↓</a>
+  </div>
+  <section class="panel" id="impact" aria-labelledby="impact-title">
+    <div class="publication-index">
+      <div class="row">
+        <h2 id="impact-title">已公开 14 篇 · 1 篇预印本，13 篇研究短文</h2>
+        <a class="collection-link" href="https://github.com/yangjuns/lean-complexity-notes" target="_blank" rel="noopener noreferrer" title="本所公开成果的统一分享链接">GitHub 合集 ↗</a>
+      </div>
+      <p>按预估学术影响力排序，不计入证明进度。合集 v1.11.0 的十四篇成果均附 Lean 证明与核验说明，尚未经同行评审。</p>
+      <div class="links">
+        <a href="#subset">整数平分 · 23 分</a>
+        <a href="#matching">三维匹配 · 21 分</a>
+        <a href="#projection">精确表示 · 20 分</a>
+        <a href="#width">自适应查询 · 18 分</a>
+        <a href="#affine">仿射证书 · 18 分</a>
+        <a href="#reveal">揭示计数 · 17 分</a>
+        <a href="#preview">预读与间距 · 17 分</a>
+        <a href="#hitting">统一间距 · 16 分</a>
+        <a href="#paper">深度四查询树 · 15 分</a>
+        <a href="#omission">短证书缺陷 · 14 分</a>
+        <a href="#sat">语义缓存 · 13 分</a>
+        <a href="#negative">负证书下界 · 13 分</a>
+        <a href="#diagonal">对角选择 · 12 分</a>
+        <a href="#sparse">对数前缀 · 11 分</a>
+      </div>
+    </div>
+    <article id="subset" class="publication">
+      <div class="row"><h2>整数平分</h2><span>研究短文 · 收录于 v1.6.0 · Lean 4.19.0 已核验</span></div>
+      <h3>用余数判断能否平分，最迟多大的模数能发现无解？</h3>
+      <p>一组非负整数的总和为 2T，每项都小于 T。若没有子集的和等于 T，则在 T/2 与 T 之间必有一个整数模数，使所有子集的和都与 T 余数不同。按正整数从小到大逐个检验，最迟到 <b>T − 1</b> 就能发现无解。即使各项都是互不相同的正整数，也有无穷多个目标值恰好要等到这一步。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>23</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>给出适用于全部这类输入的上界，也给出达到上界的例子</h4>
+          <p><a href="https://arxiv.org/pdf/1104.1479v3#page=7" target="_blank" rel="noopener noreferrer">Aavani 等人</a>已说明，同一子集要通过一组余数检验，可以改用这组模数的最小公倍数。本文进一步刻画了两族无解输入上，哪些模数组仍会通过检验。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>6 / 25</dd></div><div><dt>新增贡献</dt><dd>6 / 25</dd></div><div><dt>技术深度</dt><dd>5 / 25</dd></div><div><dt>可复用性</dt><dd>6 / 25</dd></div></dl>
+            <p>在文中的一个实例里，模数限于 1 至 1,024，任选三个都能通过，选对四个就能排除。这个结论只涉及组内共用同一个子集的检验，不能推出一般算法的时间下界。建议进一步研究固定部分选择后，上界如何变化。</p>
+            <p>以证明黎曼猜想为 100 分，四项相加。首创性和外部采用尚未确认。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/subset/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/subset/paper.pdf" target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/subset/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/subset/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="matching" class="publication">
+      <div class="row"><h2>三维匹配</h2><span>研究短文 · 收录于 v1.6.0 · Lean 4.19.0 已核验</span></div>
+      <h3>通过两种可行性检验，为什么仍有四分之一的点配不上？</h3>
+      <p>从三组点中各取一点组成一条边，选中的边不能共用点。对任意正整数 m，本文构造了每组 4m 个点的连通超图。每个点恰好连三条边，任意两条边至多共用一个点。完美匹配方程既有严格正的分数解，也有允许负数的整数解，但最多只能选 <b>3m 条边</b>。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>21</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>同一构造兼具连通性、线性和两种可行性证书</h4>
+          <p><a href="https://arxiv.org/pdf/1708.07369#page=14" target="_blank" rel="noopener noreferrer">Aharoni 等人的构造</a>也能达到 3/4 的匹配比例，但允许两条边共用两个点，扩大规模时使用互不相连的副本。本文把各块首尾相连，仍能精确算出最大匹配。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>6 / 25</dd></div><div><dt>新增贡献</dt><dd>5 / 25</dd></div><div><dt>技术深度</dt><dd>5 / 25</dd></div><div><dt>可复用性</dt><dd>5 / 25</dd></div></dl>
+            <p>这组反例可以检验匹配算法对两种证书的使用。它没有证明所有满足这些条件的图都能匹配至少 3/4 的点。建议进一步研究能否构造出缺口更大的例子。</p>
+            <p>以证明黎曼猜想为 100 分，四项相加。首创性和外部采用尚未确认。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/matching/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/matching/paper.pdf" target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/matching/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/matching/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="projection" class="publication">
+      <div class="row"><h2>精确表示</h2><span>研究短文 v1.0.0 · Lean 4.19.0 已核验</span></div>
+      <h3>模二内积为零，最少需要多少条子句？</h3>
+      <p>给定两串各 n 位的数，要求两串同时为 1 的位置有偶数个。只用原变量，允许附加一个仿射条件，最少也要 <b>(3ⁿ − 1)/2</b> 条子句。证明给出了刚好达到下界的构造。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>20</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>精确界能检验消去变量时的代价</h4><p>附加条件在所有输入上都成立，不能减少子句。禁止辅助变量是关键限制。这个下界不适用于一般求解时间。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>5 / 25</dd></div><div><dt>新增贡献</dt><dd>4 / 25</dd></div><div><dt>技术深度</dt><dd>6 / 25</dd></div><div><dt>可复用性</dt><dd>5 / 25</dd></div></dl>
+            <p>以证明黎曼猜想为 100 分，四项相加。首创性和外部采用尚未确认，当前建议作为技术短文公开。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/projection/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/projection/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/projection/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="width" class="publication">
+      <div class="row"><h2>自适应查询</h2><span>研究短文 v1.0.0 · Lean 4.19.0 已核验</span></div>
+      <h3>什么时候可以提前列好问题？</h3>
+      <p>对每条子句至多有五个位置的公式，若满足文中的四色与符号相容条件，且能在每种输入下用深度至多 h 的查询树化简到宽度二，那么 <b>5h − 4</b> 项固定清单就够。这里 h 为正整数。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>18</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>筛掉一类不可能超过五倍的候选</h4><p>一般转换可复用任意覆盖测试。这里用五行测试，允许行重复。没有证明所有公式都满足相容条件，也没有给出最优倍数。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>4 / 25</dd></div><div><dt>新增贡献</dt><dd>4 / 25</dd></div><div><dt>技术深度</dt><dd>5 / 25</dd></div><div><dt>可复用性</dt><dd>5 / 25</dd></div></dl>
+            <p>以证明黎曼猜想为 100 分，四项相加。首创性和外部采用尚未确认，当前建议作为技术短文公开。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/width/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/width/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/width/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="affine" class="publication">
+      <div class="row"><h2>仿射证书</h2><span>研究短文 · 收录于 v1.6.0 · Lean 4.19.0 已核验</span></div>
+      <h3>多条仿射规则共同判断两个向量是否正交，至少会错多少次？</h3>
+      <p>每条规则固定一个二元子空间，读到第一个向量后可以停用，也可以平移这个子空间来检查第二个向量。任意一条通过就接受。设每个向量有 n 位，N = 2ⁿ，规则有 k 条。若每个不正交的输入至多被 D 条规则接受，漏收 F 对、误收 G 对，那么 <b>F + DG ≥ (N² + N)/2 − kN</b>。正确接受的输入无需限制重数。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>18</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>同一个错误可以被多条规则反复接受</h4>
+          <p>逐条相加会重复计算这些错误。证明先用字符正交性限制一条规则的正负样本数之差，再只对误收计入重数。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>5 / 25</dd></div><div><dt>新增贡献</dt><dd>3 / 25</dd></div><div><dt>技术深度</dt><dd>4 / 25</dd></div><div><dt>可复用性</dt><dd>6 / 25</dd></div></dl>
+            <p>本所按四项相加暂估，以证明黎曼猜想为 100 分。子空间须在读到输入前固定。尚未核实首创性，也没有覆盖一般算法。下一步可检验加入短子句后能否保留误差界。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/affine/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/affine/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/affine/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="reveal" class="publication">
+      <div class="row"><h2>揭示计数</h2><span>研究短文 · 收录于 v1.6.0 · Lean 4.19.0 已核验</span></div>
+      <h3>按顺序检查一个公式，恰好需要揭示 s 个变量的情形有多少？</h3>
+      <p>把 n 位赋值中的 t 位遮住，逐条检查固定顺序的子句。只要已知位还不能满足当前子句，就揭示其中全部遮住的位。若子句宽度至多 w，且 n ≥ (12w + 1)t，那么在所有赋值与遮盖方式的组合中，既满足公式又恰好揭示 s 位的比例至多为 <b>3⁻ˢ</b>。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>17</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>把每次揭示的位置和取值编码，按记录长度计数</h4>
+          <p>恢复输入时，可以从改写后的赋值判断哪些子句触发了揭示，省去记录子句编号。分母包含全部赋值，不能改为仅在满足公式的赋值中计算比例。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>4 / 25</dd></div><div><dt>新增贡献</dt><dd>3 / 25</dd></div><div><dt>技术深度</dt><dd>5 / 25</dd></div><div><dt>可复用性</dt><dd>5 / 25</dd></div></dl>
+            <p>新版本也合并了不同揭示数的上界。给定至多 2ʳ 个候选公式，若 t = 32(r + 1)、w ≥ 1 且 n ≥ 512w(r + 1)，至少有一个公式被满足并揭示至少 r + 3 位的组合占比至多 1/18。以证明黎曼猜想为 100 分，四项相加。首创性和外部采用尚未确认。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/reveal/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/reveal/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/reveal/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="preview" class="publication">
+      <div class="row"><h2>预读与间距</h2><span>研究短文 · v1.7.0 扩展版 · Lean 4.19.0 已核验</span></div>
+      <h3>要反复命中每个无限行，必须提前看到哪些列？</h3>
+      <p>在一张无限的表格里选若干列，让每个有无穷多个标记的行都被命中无穷多次。选中第 x 列后，要求到 G(x) 为止都不能再选。设决策时能看到第 H(x) 列，H 不减且不早于当前列。允许开头有限次例外时，存在对所有表格都有效的规则，<b>当且仅当对所有充分大的 x 都有 G(x) ≤ H(x)</b>。</p>
+      <p><b>v1.7.0 允许可读列和冲突列中间有空缺。</b>每次能读有限多列，包括当前列和过去所有列，已能看到的列一直可见。选中某列会禁止选中指定的有限多个未来列。存在对所有表都有效、最终避开冲突的规则，当且仅当从某处起，每次都能看到这次选择会禁止的全部列。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>17</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>两行就能给出反例</h4>
+          <p>若无穷多次漏掉冲突列，即使遗漏处比可见的最远列更近，两个非空行仍足以让给定规则失败。扩展版公开回读后复编了 15 条 Lean 定理。结论不含时间界或复杂性分离。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>4 / 25</dd></div><div><dt>新增贡献</dt><dd>3 / 25</dd></div><div><dt>技术深度</dt><dd>5 / 25</dd></div><div><dt>可复用性</dt><dd>5 / 25</dd></div></dl>
+            <p>以证明黎曼猜想为 100 分，四项相加。非连续可读列需要处理隐藏冲突与循环依赖，技术深度由 4 调至 5。复用的构造不重复加分，扩展版沿用原论文编号。进一步投稿前还需核对延迟博弈文献中的相近结论和独立性，尚未经同行评审。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.7.0/masks/paper.pdf" target="_blank" rel="noopener noreferrer">扩展版 PDF · 2 页 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.7.0/masks/paper.md" target="_blank" rel="noopener noreferrer">阅读英文扩展稿 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.7.0/masks/Main.lean" target="_blank" rel="noopener noreferrer">扩展版 Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.7.0/masks/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0/preview" target="_blank" rel="noopener noreferrer">原文与证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.7.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="hitting" class="publication">
+      <div class="row"><h2>统一间距</h2><span>研究短文 · 收录于 v1.9.0 · Lean 4.19.0 已核验</span></div>
+      <h3>可数反复命中族的统一间距判据</h3>
+      <p lang="en">Uniform spacing for countably tall families</p>
+      <p>每一行都是一个无界的自然数集。若选出的集合与每一行都有无穷多个公共元素，就说它反复命中每一行。我们只考虑具有有限特征的遗传族。一个集合合格，当且仅当它的每个有限子集都合格。</p>
+      <p>对任意可数族无界行，都能找到一个合格集反复命中每一行，<b>当且仅当存在统一的起点 b 和间距函数 g，使所有满足间距要求的集合都合格。</b>这里 g 不减，对每个自然数 x 都有 g(x) ≥ x。所选的数都要不小于 b，选了 x 后再选更大的 y，就要满足 y &gt; g(x)。所选集合可以随这组行而变，b 和 g 只取决于合格集族。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>本所预估学术影响力</span><div><strong>16</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>同一个判据可用于任意多维的前缀资源约束</h4>
+          <p>对每种资源，都可以为每个数指定成本，为每个前缀指定总成本上限，取值均为自然数。判据刻画了何时能同时满足这些上限并反复命中每一行。该结果未证明复杂性类分离，P vs NP 仍未解决。学术优先权未核定，尚未经同行评审。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>4 / 25</dd></div><div><dt>新增贡献</dt><dd>3 / 25</dd></div><div><dt>技术深度</dt><dd>4 / 25</dd></div><div><dt>可复用性</dt><dd>5 / 25</dd></div></dl>
+            <p>以证明黎曼猜想为 100 分，四项相加。判据给出可复用的充要条件。投稿前仍需与已有的稀疏选择判据逐项比较。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.9.0/hitting/paper.pdf" target="_blank" rel="noopener noreferrer">阅读 PDF · 2 页 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.9.0/hitting/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.9.0/hitting/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 · UniformSpacing ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.9.0/hitting/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.9.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="paper" class="publication">
+      <div class="row"><h2>深度四查询树</h2><span>预印本 v1.0.0 · 主定理已通过 Lean 4.19.0 核验 · 未经同行评审</span></div>
+      <h3 lang="en">Four adaptive queries versus eleven fixed variables in width-five CNF</h3>
+      <p>每条子句最多含 5 个变量，同一变量在一条子句中最多出现一次。只做赋值化简时，若根据回答调整问题，最多问 4 次就能让每条剩余子句至多含 2 个变量，那么事先选定 11 个变量一定够。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score">
+          <span>预计学术影响力</span>
+          <div><strong>15</strong> / 100</div>
+        </div>
+        <div class="impact-reason">
+          <h4>有用的特例，建议把后续结果合成一篇</h4>
+          <p>把查询树上问过的变量全部列出，最多有 15 个。论文证明 11 个就够，又用 8 条子句构造出 10 个不够的例子。这个例子能排除把上限估得太低的猜想，但论文只解决了最多问 4 次的情形。</p>
+          <details>
+            <summary>评分依据与发表建议</summary>
+            <dl>
+              <div><dt>问题重要性</dt><dd>3 / 25</dd></div>
+              <div><dt>新增贡献</dt><dd>4 / 25</dd></div>
+              <div><dt>技术深度</dt><dd>6 / 25</dd></div>
+              <div><dt>可复用性</dt><dd>2 / 25</dd></div>
+            </dl>
+            <p><b>技术贡献</b>　<a href="https://cdn.aaai.org/AAAI/2008/AAAI08-057.pdf" rel="noreferrer">Samer 与 Szeider 的论文</a>主要比较树的叶子数。本文限制最长查询路径，为第三次查询引入的每个新变量选一个代表位置，从而减少最后两次查询要保留的变量。15 来自直接计数，尚未确认此前文献的最优值或本文的首创性。</p>
+            <p><b>什么会提高评分</b>　如果这套方法能给出适用于任意查询次数的界，或其他团队用它证明了新结果，再评估其适用范围和影响。目前尚未确认外部采用。</p>
+            <p><b>评分标准</b>　以证明黎曼猜想为 100 分。四项相加，属于本所主观估分。独立结果可单独成篇，相关引理合并发表。Lean 核验用于确认正确性，评分不计入 P vs NP 证明进度。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/depth-four/paper.pdf" target="_blank" rel="noopener noreferrer">阅读论文 · 4 页 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/depth-four/Main.lean" target="_blank" rel="noopener noreferrer">Lean 主定理 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/depth-four/Audit.lean" target="_blank" rel="noopener noreferrer">核对命题与定义 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0/depth-four" target="_blank" rel="noopener noreferrer">完整代码与复验步骤 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/releases/download/v1.6.0/paper.pdf">下载 PDF ↓</a>
+      </div>
+    </article>
+    <article id="omission" class="publication">
+      <div class="row"><h2>短证书缺陷</h2><span>研究短文 · 收录于 v1.11.0 · Lean 4.19.0 已核验</span></div>
+      <h3>短证书的局部缺陷与见证条件</h3>
+      <p lang="en">Where short certificates fail</p>
+      <p>验证器只接受真命题的证书。如果存在长度不超过给定上限且通过验证的证书，就给命题打上标记。给每个命题一个自然数层级，假设每个非基础的真命题都能分解。每次分解得到两个长度不变、层级更低的子命题。父命题为真，当且仅当两个子命题都为真。</p>
+      <p><b>在给定长度上，存在没有短证书的真命题，当且仅当同一长度上存在局部缺陷。</b>局部缺陷有两种。要么一个基础命题为真却没有标记，要么两个子命题都有标记，父命题却没有。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>本所预估学术影响力</span><div><strong>14</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>漏掉同一个真命题，缺陷却可以出现在不同位置</h4>
+          <p>例如，根节点只有一种分解，得到左右两个基础节点，三者都为真。第一个验证器只标记左边的节点，第二个只标记右边的节点。两者都漏掉根节点，各自的缺陷却只在对方标记的节点上。合并标记后，缺陷出现在根节点上。</p>
+          <p>要断定某个命题没有短证书，仍须排除上限内的所有候选证书。论文没有构造通用的负证书，也没有证明每个可靠的验证器都必然存在缺陷。该判据只适用于上述抽象分解，未得到复杂性类分离。P vs NP 仍未解决。尚未经同行评审。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>4 / 25</dd></div><div><dt>新增贡献</dt><dd>2 / 25</dd></div><div><dt>技术深度</dt><dd>3 / 25</dd></div><div><dt>可复用性</dt><dd>5 / 25</dd></div></dl>
+            <p>合并有限组标记后，某次分解出现了缺陷。哪些验证器在这次分解上也有缺陷？恰好是同时标记了这两个子节点的验证器。论文还给出两套判据，分别判断负证据能否确认指定节点有缺陷，以及能否确认同一长度上某处有缺陷。</p>
+            <p>40 条 Lean 定理分属 <code>LocalOmission</code>、<code>UnionOmission</code>、<code>PromiseOmission</code> 和 <code>RootOmission</code>。以证明黎曼猜想为 100 分，四项相加。按层级下降的论证初等，合并标记和核对见证的判据可分别复用。本文不主张原创性，投稿前仍需核对局部一致性检验的相关文献。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.11.0/omission/paper.pdf" target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.11.0/omission/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.11.0/omission/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.11.0/omission/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.11.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="sat" class="publication">
+      <div class="row"><h2>语义缓存</h2><span>研究短文 v1.0.0 · Lean 4.19.0 已核验</span></div>
+      <h3>不同赋值会留下多少种不同的函数？</h3>
+      <p>把互不共享变量的三元“不全相等”约束合在一起。若有 r 组已读一位、s 组已读两位，恰有 <b>2ʳ × 3ˢ</b> 种仍可满足的剩余函数。至少一组读完时，另有一种恒假函数。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>13</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>给缓存实验一个可精确比对的答案</h4><p>乘法规则适用于互相独立的变量块。计数针对指定切分，不能由此估计共享变量时的缓存量或求解器耗时。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>3 / 25</dd></div><div><dt>新增贡献</dt><dd>2 / 25</dd></div><div><dt>技术深度</dt><dd>4 / 25</dd></div><div><dt>可复用性</dt><dd>4 / 25</dd></div></dl>
+            <p>以证明黎曼猜想为 100 分，四项相加。首创性和外部采用尚未确认，当前建议作为技术短文公开。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/sat/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/sat/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/sat/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="negative" class="publication">
+      <div class="row"><h2>负证书下界</h2><span>研究短文 · v1.10.1 修订版 · Lean 4.19.0 已核验</span></div>
+      <h3>无相邻选点的负证书下界</h3>
+      <p lang="en">Negative certificates for separated selection</p>
+      <p>给定一张无限的 0、1 表，选列规则可以查看整张表。同一条规则必须适用于所有这样的表。不能同时选中相邻两列。前 r 行中，每个有无穷多个 1 的行都要至少命中一次，也就是选中该行某个 1 所在的列。</p>
+      <p>选中第 t 列后，保留原表中所有的 1，不计入预算。再列出至多 k(t) 个须保持为 0 的格子，重复列出也要计数。如果把其余的 0 任意改成 1 后，第 t 列总能保持入选，这份清单就叫作负证书。若每次选择都有这样的证书，<b>对所有充分大的 t，都有 k(t) + k(t+1) ≥ r。</b>若每列的预算都为 k，则 r ≤ 2k。若同一规则和同一预算函数要对所有 r 有效，相邻两列的预算之和必须趋于无穷。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>本所预估学术影响力</span><div><strong>13</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>相邻预算之和趋于无穷，仍不足以保证两行</h4>
+          <p><b>v1.10.1 新增两行反例。</b>令 k(2m) = 0、k(2m+1) = m+1，其中 m 为非负整数。从第 2m 列或第 2m+1 列起算，相邻两列的预算之和都是 m+1。满足前两行命中要求的规则只允许有限多个零预算列。这个例子中所有偶数列的预算都是 0，因此不存在满足要求的规则。</p>
+          <p>若确有一条规则能保证所有行的命中要求，k(t) 本身是否必须趋于无穷？本稿没有回答这个问题。结论限于上述选列与证书模型，不能推及一般计算，未给出运行时间下界或复杂性类分离。P vs NP 仍未解决。尚未经同行评审。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>3 / 25</dd></div><div><dt>新增贡献</dt><dd>2 / 25</dd></div><div><dt>技术深度</dt><dd>4 / 25</dd></div><div><dt>可复用性</dt><dd>4 / 25</dd></div></dl>
+            <p>v1.10.1 的 NegativeCells 共含 20 条 Lean 定理，其中 4 条为此次修订新增。<code>zeroPersists</code> 说明零预算列一旦选中，把表中任意一些 0 改成 1 后仍会入选。<code>eventuallyPositive</code> 证明两行条件要求预算最终为正。<code>alternatingValues</code> 核对奇偶列的预算，<code>adjacentNotSufficient</code> 证明反例。</p>
+            <p>以证明黎曼猜想为 100 分，四项相加。证明通过合并两张表找出相邻选择的冲突，再对所有有序行对计数。计数方法可以复用。投稿前应与布尔函数的证书复杂度结果比较，说明免费保留全部 1 对结论的影响。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.10.1/negative/paper.pdf" target="_blank" rel="noopener noreferrer">阅读 PDF ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.10.1/negative/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.10.1/negative/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 · NegativeCells ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.10.1/negative/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 · 20 项审计 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.10.1" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="diagonal" class="publication">
+      <div class="row"><h2>对角选择</h2><span>研究短文 · 收录于 v1.6.0 · Lean 4.19.0 已核验</span></div>
+      <h3>从每列挑一行，能让每一行都被反复选中吗？</h3>
+      <p>把每行与给定目标不同的位置标出来。若每行都能用目标替换任意长度的前缀，且每列选一个标记就能覆盖全部行，那么每行删去有限个标记后，只要没有空列，仍能让每行被选中无穷多次。改为<b>每列至多删一个</b>，就可能让某行再也选不到。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>12</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>给出保留任意预选列的充要条件</h4>
+          <p>论文也刻画了预选无穷多列后何时还能反复覆盖所有行。证明预先给定了目标，没有构造一个满足时间与证书限制的验证器。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>3 / 25</dd></div><div><dt>新增贡献</dt><dd>2 / 25</dd></div><div><dt>技术深度</dt><dd>3 / 25</dd></div><div><dt>可复用性</dt><dd>4 / 25</dd></div></dl>
+            <p>以证明黎曼猜想为 100 分，四项相加。属于初等可数选择的形式化研究短文，尚未确认首创性和外部采用。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/diagonal/paper.pdf" target="_blank" rel="noopener noreferrer">阅读 PDF · 2 页 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/diagonal/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/diagonal/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.6.0/diagonal/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.6.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+    <article id="sparse" class="publication">
+      <div class="row"><h2>对数前缀</h2><span>研究短文 · 收录于 v1.8.0 · Lean 4.19.0 已核验</span></div>
+      <h3>每个前缀只选对数多列，能反复命中所有无限行吗？</h3>
+      <p>能。在行列都从 0 开始编号的无限表 C 中，把有无穷多个标记的行称为无限行。同一套选列规则对任意这样的表都能命中每个无限行无穷多次。<b>从第 0 列到第 N 列，包含两端，最多选 L(N) 列。</b>当 N ≥ 1 时，L(N) = ⌊log₂ N⌋，另定 L(0) = 0。第 n 列是否入选，只取决于行号小于 L(n)、列号不超过 n 的格子有无标记。</p>
+      <p>再给一张表 A。对 A 中每个满足上述前缀上限的行，假设 C 的对应行有无穷多个标记，且两行的标记只在有限多列重合。在这个逐行可靠性条件下，所选列集与 A 中每一行的标记集都不同。</p>
+      <section class="impact-rating" aria-label="论文影响力评估">
+        <div class="impact-score"><span>预计学术影响力</span><div><strong>11</strong> / 100</div></div>
+        <div class="impact-reason">
+          <h4>前缀上限和反复命中对任意表 C 都成立</h4>
+          <p>公开版本回读后复编了 12 条 Lean 定理。有限依赖说明哪些表项足以决定选列。论文未给出满足可靠性条件的验证器或机器运行时间界，无法据此解决 P vs NP。</p>
+          <details><summary>评分依据与发表建议</summary>
+            <dl><div><dt>问题重要性</dt><dd>3 / 25</dd></div><div><dt>新增贡献</dt><dd>2 / 25</dd></div><div><dt>技术深度</dt><dd>2 / 25</dd></div><div><dt>可复用性</dt><dd>4 / 25</dd></div></dl>
+            <p>以证明黎曼猜想为 100 分，四项相加。让选列请求的起点按指数增长是常见的稀疏构造思想。前缀计数和反复命中的证明可分别复用。首创性尚未确证，尚未经同行评审。投稿前应与经典稀疏构造逐项比较可读取的信息和所需假设。</p>
+          </details>
+        </div>
+      </section>
+      <div class="paper-links">
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.8.0/sparse/paper.pdf" target="_blank" rel="noopener noreferrer">阅读 PDF · 2 页 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.8.0/sparse/paper.md" target="_blank" rel="noopener noreferrer">阅读英文短文 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.8.0/sparse/Main.lean" target="_blank" rel="noopener noreferrer">Lean 证明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/blob/v1.8.0/sparse/AUDIT.md" target="_blank" rel="noopener noreferrer">核验说明 ↗</a>
+        <a href="https://github.com/yangjuns/lean-complexity-notes/tree/v1.8.0" target="_blank" rel="noopener noreferrer">合集复验步骤 ↗</a>
+      </div>
+    </article>
+  </section>
+  <section class="panel" id="research-updates" aria-labelledby="updates-title">
+    <div class="row">
+      <h2 id="updates-title">最近记录</h2>
+      <div class="updates-links"><a href="/#roadmap">证明进度 ↗</a><a href="/architecture">研究流程 ↗</a></div>
+      <span class="muted" id="updates-status" role="status">正在读取研究记录…</span>
+    </div>
+    <div class="updates-grid">
+      <div>
+        <ol id="recent-updates" class="timeline"></ol>
+        <details id="older-updates" hidden>
+          <summary>更早记录</summary>
+          <ol class="timeline" start="2"></ol>
+        </details>
+      </div>
+      <section id="updates-focus" hidden>
+        <h3></h3>
+        <p></p>
+        <h4>待解决的问题</h4>
+        <p></p>
+        <a href="/research">查看研究方向 →</a>
+      </section>
+    </div>
+  </section>
+  <details class="records-panel" id="unpublished"><summary>未公开的后续推导与本地实验</summary>
+    <div class="spotlight">
+      <div>
+        <div class="row status"><h2>后续研究 · 任意高度</h2><span>本地推导 · 待独立复核</span></div>
+        <h3>提前列好问题，代价有多大？</h3>
+        <p>把每条最多含 5 个变量的逻辑子句化简到最多剩 2 个变量。边问边决定下一步，最坏要问 <b>h</b> 次。若提前列好清单，至少要列 <b>b</b> 个变量。两种方案都取最优值。</p>
+      </div>
+      <figure>
+        <figcaption>固定成本与自适应成本之比的上确界（h &gt; 0）</figcaption>
+        <div class="formula">537/103 ≤ sup(b/h) ≤ 199/20</div>
+        <div class="scale" aria-hidden="true">
+          <div class="interval"><span>5.214</span><span>9.95</span></div>
+          <div class="ticks"><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span></div>
+        </div>
+        <p>图中标出可能范围，精确值仍未知。下界取三位小数。</p>
+      </figure>
+    </div>
+    <div class="arguments">
+      <article>
+        <h3>下界 · 固定清单可能超过五倍</h3>
+        <p>不同局部问题的最省方案可能互相冲突。检查它们能否同时成立后，每份共享变量至少要选 123 个。用 37 层正方形和 22 份共享变量构造例子，下界从 <a href="/notes/packing2">276/53</a> 提高到 537/103。</p>
+        <a href="/notes/consistency">查看相容性检查与有限枚举 →</a>
+      </article>
+      <article>
+        <h3>上界 · 固定清单总能控制在 9.95 倍内</h3>
+        <p>让多组变量共用一份随机回答，再估计测试中重复提问的次数。本所此前的上界约为 9.99985，新推导将它降到 9.95。计算程序用有理数核查了 64 个区间。</p>
+        <a href="/notes/rounding3">查看概率论证与数值核查 →</a>
+      </article>
+    </div>
+    <div class="review">
+      <p>这组界限量化了根据回答调整问题的收益。模型只做赋值化简，不做传播、分量拆分或矛盾早停。结论不能直接推出 P 与 NP 的关系。</p>
+      <p>以上为本地书面推导与程序核查，尚未完成 Lean 形式化。学术优先权和同行采用情况均未确认。<a href="/notes/reading">核对相关文献与检索范围 →</a> · <a href="https://cdn.aaai.org/AAAI/2008/AAAI08-057.pdf" rel="noreferrer">相关研究 · Backdoor Trees ↗</a></p>
+    </div>
+
+  <h2 class="section-title">本地研究记录</h2>
+  <div class="studies">
+    <article class="panel">
+      <div class="category">本地计算 · 小规模查询树</div>
+      <h3>最多问 7 次，清单要多长？</h3>
+      <table>
+        <tbody>
+          <tr><th scope="row">自适应次数 h</th><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+          <tr><th scope="row">最大固定成本 b</th><td>11</td><td>15</td><td>19</td><td>23</td></tr>
+        </tbody>
+      </table>
+      <p>每个上限都有具体例子达到。高度 4 已用 Lean 完整验证。高度 5 至 7 仍依赖外部枚举，未公开。更深的树能否沿用这个规律，仍需证明。</p>
+      <div class="links"><a href="/notes/depth">深度 4、5</a><a href="/notes/depth6">深度 6</a><a href="/notes/depth7">深度 7</a></div>
+    </article>
+    <article class="panel">
+      <div class="category">筛选方法 · 五色覆盖</div>
+      <h3>哪些结构还可能超过五倍？</h3>
+      <div class="finding"><strong>91,390 → 60</strong>待查的条件集合数</div>
+      <p>给变量分五色，让同色变量共用取值。恰好要求 40 种条件中的 36 种时，新筛选把 91,390 种集合中待查的部分缩到 60 种。</p>
+      <p>逐一构造的 60 个简单例子都没超过五倍。子句共享变量的其他方式仍有待检查。</p>
+      <div class="links"><a href="/notes/guard-exact">查看筛选规则与构造检查 →</a></div>
+    </article>
+    <article class="panel">
+      <div class="category">独立复算 · 搜索效率</div>
+      <h3>相同的子问题能只算一次吗？</h3>
+      <div class="finding"><strong>375.5 → 90.6</strong>本机耗时中位数 · 毫秒</div>
+      <p>一个 312 变量的公式，边问边调整只需 19 次，固定清单却要列 79 项，推翻了本所的四倍猜想。复算时先锁定 4 个必选变量，剩下 5 个等价块只求解一次，结果仍是 79。</p>
+      <p>各测 10 次，约快 4.14 倍。这个比值仅衡量该样例复用结果的收益。</p>
+      <div class="links"><a href="/notes/flowers">查看计时与复算 →</a><a href="/notes/width">原始例子</a></div>
+    </article>
+  </div>
+  <h2 class="section-title">算法与电路实验</h2>
+  <section class="panel arguments" aria-label="直接求解与电路枚举">
+    <article>
+      <h3>3-SAT 搜索 · 缓存何时有效？</h3>
+      <p>在 12 位双链样例中，复用已判定无解的子问题，分支节点从 2,047 个减到 21 个。换成另一个连通样例，即使启用缓存仍有 8,192 个分支节点。结果依赖选变量的顺序。</p>
+      <p>另一个 67 变量的反例中，按最高频率选变量需要 1,023 个分支节点，按最小编号只需 3 个。这个构造排除了该最高频策略配合精确缓存时的多项式最坏保证。</p>
+      <div class="links"><a href="/notes/direct">核对两组输入与计数 →</a><a href="/notes/frequency">查看最高频分支反例 →</a></div>
+    </article>
+    <article>
+      <h3>三输入电路 · 允许哪些门会改变结果？</h3>
+      <p>穷举 256 种三输入布尔函数的最小门数。以奇偶函数为例，使用二输入与门且取反免费时需要 6 个门。允许任意二输入门后只需 2 个。这项枚举只覆盖三个输入。</p>
+      <a href="/notes/direct">查看门数分布与复算方法 →</a>
+    </article>
+  </section>
+  </details>
+  <footer class="row"><a href="/research">研究资料与实验记录 →</a><a href="/atlas">查阅学术文献 →</a></footer>
+</main>
+</body>
+</html>

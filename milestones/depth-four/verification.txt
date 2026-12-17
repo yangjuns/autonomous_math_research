@@ -1,0 +1,16 @@
+Checking Reduction.lean
+'WidthFive.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Model.lean
+Checking Semantics.lean
+Checking Trees.lean
+'WidthFive.can_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Upper.lean
+'WidthFive.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Lower.lean
+'WidthFive.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Sets.lean
+Checking Main.lean
+'WidthFive.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Audit.lean
+'WidthFive.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: WidthFive.sharp and its expanded specification

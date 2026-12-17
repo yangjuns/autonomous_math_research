@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh the local six-source bibliography
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/math_research
+ExecStart=/usr/bin/python3 -B -m tools.knowledge_feed refresh --summary
+ExecStartPost=/usr/bin/python3 -B -m tools.local_discovery --repair
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=170

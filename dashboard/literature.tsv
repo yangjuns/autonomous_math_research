@@ -1,0 +1,62 @@
+group	year	name	authors	status	known	limit	url
+结构与后门	2003	后门变量	Williams · Gomes · Selman	起源	先确定一小批变量，再把剩余问题交给现成求解器。	可复用的问题分解思路。具体求解器可能使用传播，我们只做直接赋值。	https://ijcai.org/proceedings/2003/167
+结构与后门	2004	强 2-CNF 后门	Nishimura · Ragde · Szeider	直接复用	在长子句中任选三个变量，每个有效固定集合都必须选中至少一个。论文第 7 页用它做分支搜索。	这正是我们计算固定成本的基础。已有论证不计作本项目原创。	https://ac.tuwien.ac.at/files/pub/nishimura-ragde-szeider-2004.pdf#page=7
+结构与后门	2005	图上的覆盖数组	Meagher · Stevens	直接复用	给相邻顶点分配两两覆盖所有取值组合的序列。着色能让不相邻顶点复用序列。	借此构造少量测试输入。把它转成我们的五倍限制需要额外推导。	https://doi.org/10.1016/j.jctb.2005.03.005
+结构与后门	2008	后门决策树	Samer · Szeider	相近模型	根据已得到的回答决定下一步询问哪个变量，叶子对应可直接处理的子问题。	论文着重计算叶子数。我们看最长路径，两者不能直接换算成同一最优值。	https://cdn.aaai.org/AAAI/2008/AAAI08-057.pdf
+结构与后门	2016	后门与树宽	Ganian 等	相近模型	对有限域约束满足问题，可以利用后门变量之间的图结构来控制求解时间。	树宽刻画结构，和我们计算提问次数的指标不同。	https://arxiv.org/abs/1610.03298
+结构与后门	2021	递归后门	Mählmann · Siebertz · Vigny	相近模型	把已经分开的子问题分别处理，递归衡量剩余难度。	组件可独立求解，不能把组件深度直接代入我们的 h。	https://arxiv.org/abs/2102.04707
+结构与后门	2024	后门深度	Dreier · Ordyniak · Szeider	相近模型	SAT Backdoors: Depth Beats Size 研究允许按连通分量拆分的深度参数，覆盖 2-CNF 等目标类。	m 条相互独立的三项子句在这里深度只要 1，在我们的规则下要问 m 次。	https://www.sciencedirect.com/science/article/pii/S0022000024000151
+结构与后门	2024	后门 DNF	Ordyniak · Schidler · Szeider	直接复用	用多组部分赋值覆盖所有输入，每组赋值都把题化到易解类别。文章也指出限制为极小后门可能错过更优的树。	沿用覆盖定义。论文数覆盖项，我们进一步比较最长项、平均代价与决策树。	https://www.sciencedirect.com/science/article/pii/S0022000024000424
+结构与后门	2026	后门研究综述	Gaspers · Szeider	综述	Backdoors to Satisfaction Continued 系统比较集合、树、DNF、树宽和允许分解的深度。	先查第 6 至 9 节的定义与问题，再看后续论文是否已解决。	https://www.sciencedirect.com/science/article/pii/S1574013725001443
+结构与后门	2026	通往森林的强后门	Bilyk 等	预印本	作者报告，对无重言子句的公式，寻找大小不超过 k 的后门使关联图成为森林，可在固定参数线性时间内完成。	这是对较早公开问题的后续研究。目标是森林，参数因子仍依赖 k，不能直接用于我们的 2-CNF 比值。	https://arxiv.org/abs/2611.12321
+问题与归约	1971	SAT 与 3-SAT 的完备性	Cook · Levin，见 Cook 综述	等价问题	任何 NP 问题都能高效转成 SAT，也能转为每条至多三项的 3-SAT。	能否对所有 3-SAT 输入高效求解，等价于 P 是否等于 NP。	https://www.claymath.org/wp-content/uploads/2022/06/pvsnp.pdf
+问题与归约	1972	组合问题的归约网络	Karp	等价问题	团、顶点覆盖等众多问题的判定版与 SAT 可以高效互相转换。	任一 NP 完全问题的多项式时间算法都能解决原题，不必分别攻克。	https://www2.seas.gwu.edu/~simhaweb/champalg/tsp/papers/KarpOriginal.pdf
+问题与归约	1975	中间难度问题	Ladner	条件结论	若 P ≠ NP，NP 里会有既不属于 P 又非 NP 完全的问题。	定理说明分离后的结构，前提仍待证明。	https://www.cs.cmu.edu/~cdm/pdf/70-intermediate.pdf
+问题与归约	1986	隔离唯一解	Valiant · Vazirani	随机归约	通过随机限制，可以让有解实例以一定概率只剩一个解。	把问题转成唯一解版本时要计入随机性，不能直接推出确定性的 P = NP。	https://ics.uci.edu/~vazirani/ValVaz.pdf
+求解算法	1978	布尔约束二分定理	Schaefer	分类定理	固定有限布尔约束语言后，一类问题可在多项式时间内求解，其余为 NP 完全。	可用它选择已有快速算法的目标类。分类不会自动给一般 SAT 提速。	https://www.khoury.northeastern.edu/home/lieber/courses/csg260/f06/materials/papers/max-sat/p216-schaefer.pdf
+求解算法	1979	2-SAT 的线性时间算法	Aspvall · Plass · Tarjan	直接复用	用蕴含图的强连通分量检查两项约束是否冲突。	直接用在查询树叶子上。非叶节点和叶子总数仍须计费。	https://mathweb.ucsd.edu/~sbuss/CourseWeb/Math268_2007WS/2SAT.pdf
+求解算法	2001	指数时间假设 ETH	Impagliazzo · Paturi	历史假设	原假设认为 3-SAT 没有次指数时间算法。	2026 年 OpenAI 和 Anthropic 已分别报告反例。使用历史文献时要复核依赖 ETH 的步骤。	https://cseweb.ucsd.edu/~paturi/myPapers/pubs/ImpagliazzoPaturi_2001_jcss.pdf
+求解算法	2017	PPSZ 的一般 k-SAT 分析	Scheder · Steinberger	算法改进	混合使用随机猜测与逻辑推断，可以改进暴力枚举的指数。	这些算法允许推断。不能在我们禁止传播的模型中无条件套用。	https://drops.dagstuhl.de/storage/00lipics/lipics-vol079-ccc2017/LIPIcs.CCC.2017.9/LIPIcs.CCC.2017.9.pdf
+求解算法	2026	3-SAT 的 PPSZ 新分析	Jiang · Cai	预印本	第 2 版给出一般 3-SAT 随机时间 O*(1.307031578ⁿ) 的界，n 是变量数。	省略了多项式因子。即使指数底数继续降低，这个保证依然是指数级。	https://arxiv.org/abs/2607.10697v2
+电路与下界	1980s	浅层电路算不出奇偶性	Furst、Saxe、Sipser 与 Håstad 等	受限下界	常数深度、多项式大小、只用与或非门的 AC⁰ 电路不能判断一串比特中 1 的个数是否为奇数。	一般算法能很快判断奇偶。证明弱模型不够强，距离一般算法的下界仍有差距。	https://people.csail.mit.edu/rrw/cs294-2018/ac0-switching-lemma.pdf
+电路与下界	2011	从更快的 SAT 到 ACC 下界	Williams	受限下界	利用特定电路的可满足性算法，证明 NEXP 有问题无法由多项式规模的 ACC 电路族计算。	需同时把难题放入 NP，并把限制放宽到一般布尔电路，才足以沿此路推出不等。	https://people.csail.mit.edu/rrw/acc-lbs-journal-final.pdf
+电路与下界	2025	下界放大	Atserias · Müller	条件推导	将特定稀疏问题的近似公式下界，转成更强的公式规模下界。	放大定理需要起始下界。公式与允许共享子计算的电路也有区别。	https://arxiv.org/abs/2503.24061
+证明与验证	1979	多项式长度的证明	Cook · Reckhow	等价刻画	存在一种可高效检查、为一切命题重言式提供多项式长度证明的系统，当且仅当 NP = coNP。	排除所有这种系统就能证明 P ≠ NP。只限制一个证明系统不够。	https://plato.stanford.edu/archives/sum2025/entries/computational-complexity/
+证明与验证	1985	归结证明的指数下界	Haken	受限下界	对鸽巢原理的特定编码，归结证明需要指数规模。	这是对一种证明规则的限制，不能排除所有 SAT 算法。	https://www.sciencedirect.com/science/article/pii/0304397585901446
+证明与验证	1990s	交互证明 IP = PSPACE	Shamir 等	验证机制	允许随机性和多轮交互后，可以验证整个多项式空间类的问题。	改变了验证方式，不能用来推出普通 NP 的确定性求解速度。	https://cs.yale.edu/homes/aspnes/classes/468/notes.pdf#page=164
+证明与验证	2001	近似求解的极限	Håstad	条件结论	借助概率可检查证明，能把完全可满足的情形与最多约 7/8 子句可满足的情形区分开来，是 NP 困难的任务。	这里指特定三项约束和任意固定正误差。无条件的难度归约仍未排除 P = NP。	https://www.csc.kth.se/~johanh/rsaconf.pdf#page=57
+证明与验证	2026	乘法结合律与归结	Liew	预印本	针对一类常见乘法器编码，论文给出归结证明长度的超多项式下界。	解释某些具体实例为何难以用归结处理，未涵盖所有算法。	https://arxiv.org/abs/2610.08988
+方法的局限	1975	相对化障碍	Baker · Gill · Solovay	方法限制	给 P 和 NP 同一个外部问答机，选择不同问答机可以得到相反的等式结论。	仅靠对任意问答机都成立的论证无法解决原题。	https://cse.ucdenver.edu/~cscialtman/complexity/Relativizations%20of%20the%20P%3DNP%20Question%20%28Original%29.pdf
+方法的局限	1994	自然证明障碍	Razborov · Rudich	条件结论	在强伪随机性假设下，具有特定高效性与广泛性的证明方法无法取得所需的一般电路下界。	应检查证明是否满足这些技术条件。没有禁止一切组合方法。	https://eccc.weizmann.ac.il/eccc-reports/1994/TR94-010/
+方法的局限	2008	代数化障碍	Aaronson · Wigderson	方法限制	即使允许访问低次多项式扩展，仍有一类证明技术无法解决 P 与 NP。	局限只针对符合其形式定义的技术，仍可尝试其他代数工具。	https://www.scottaaronson.com/papers/alg.pdf
+密码与平均难度	综述	单向函数与最坏情形	Wigderson	条件推导	若存在标准密码学意义上的单向函数，便可推出 P ≠ NP。	最坏情形中有难题并不会自动给出在特定分布下仍难处理的安全工具。	https://www.ias.edu/sites/default/files/math/csdm/05-06/awidgderson_a_computational_complexity_perspective.pdf#page=19
+求解算法	2026	确定性 3-SAT 的链式分支	Cui · Liu · Yu	预印本	作者报告 1.32736ⁿ 时间的确定性算法，其中一种分支将剩余任务转成 2-SAT。	这条路线值得对照，但作者还使用分块和局部搜索，算法时间与我们的查询高度不能直接比较。	https://arxiv.org/abs/2611.16814
+电路与下界	2026	接近极限的电路下界	Ren · Williams	预印本	作者为能访问特定问答机并获得一位建议的指数时间类证明接近极限的电路下界。	尽管数值很强，结论针对的复杂度类远大于本路线需要的 NP，不能直接用于分离。	https://arxiv.org/abs/2607.09963
+密码与平均难度	2020	单向函数与描述长度	Liu · Pass	等价刻画	在文中规定的时间界下，单向函数的存在可以用限时柯尔莫哥洛夫复杂度的平均情形难度来刻画。	提供了换一种方式研究单向函数的途径，平均难度本身还需要证明。	https://arxiv.org/abs/2009.11514
+命中集与覆盖	2026	用花心与花瓣拆解命中集 · After ETH §6.1	Kundu · Panolan · Saurabh · Xue · Zehavi	本机已试	研究有界集合的稀疏化。选中公共部分，或绕开它、逐一命中其余部分。	本机只用单元素花心的分支规则。文中渐近速度另有假设，没有移植到本机。	https://arxiv.org/abs/2612.03668
+求解算法	2026	固定宽度 SAT 的次指数计数 · The Exponential Time Hypothesis is False	OpenAI	研究手稿	作者报告用稀疏奇偶校验和多项式插值，在子句宽度固定时精确计算所有解的数量。	需检查规模和常数。次指数时间仍可能远大于多项式时间，不能推出 P = NP。	https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026
+求解算法	2026	确定性 3-SAT 与计数的次指数算法	Claude · Anthropic	附形式化材料	团队公布论文、Lean 定理陈述和验证方法，报告推翻 ETH。	项目未重跑整套形式化。结论关注大规模极限，不能直接用于评估小算例速度。	https://github.com/anthropics/formal-math/tree/main/eth
+计数与精细复杂性	2026	新算法从多大规模起才占优？	Majdoddin	预印本	作者把 3-SAT 计数递推的主要成本具体化，估算与旧算法的交叉点。	交叉点取决于模型，即使改进后也极大。当前小算例优先做预处理和实测。	https://arxiv.org/abs/2610.41622
+命中集与覆盖	2026	近线性规模的命中集元素核	Sheng · Xiao	预印本	通过重新编码减少候选元素的个数，同时给出随机和确定性方案。	约束条数和新预算仍可能很大，不能把元素减少当成运行时间减少。	https://arxiv.org/abs/2609.06512
+命中集与覆盖	2026	恰好命中一次的次指数算法	Chen · Jiang · Zhu	相近模型	研究每个集合刚好选中一个元素的判定问题。	这里允许一条约束被多次命中，不能直接套用恰好一次的算法。	https://arxiv.org/abs/2611.00994
+命中集与覆盖	2025	更快求三元命中集	Tsur	算法	以可选变量数为参数研究分支策略，集合大小不超过三。	适用于固定方案的判定，分支数量不等于自适应查询深度。	https://arxiv.org/abs/2501.06452
+命中集与覆盖	2025	隐式命中集求解与可靠性	Ihalainen 等	算法	在产生冲突的判定程序与命中集优化器之间迭代，只收集需要的约束。	适合约束不能全部展开时，仍需独立检查最后一个解。	https://arxiv.org/abs/2508.07015
+命中集与覆盖	2025	通过平衡覆盖数组确定最少行数	Hiess · Kampel	有限枚举	借助列的平衡条件和有限计算排除候选数组。	这里允许某些取值对不出现，不能未经证明只枚举平衡列。	https://arxiv.org/abs/2510.17596
+命中集与覆盖	2005	部分覆盖数组与相交集合族	Carey · Godbole	相关方法	从集合相交角度研究部分覆盖，适合与五行矩阵的缺口结构比较。	总缺口数量相同，缺失取值的位置仍可能改变能否覆盖。	https://arxiv.org/abs/math/0512139
+命中集与覆盖	2019	向日葵引理的改进界	Alweiss · Lovett · Wu · Zhang	基础结果	研究多大的集合族一定含有共用花心、其余部分互不相交的一组集合。	存在性界不等于能在当前输入中找到。程序保留实际花瓣作为证据。	https://arxiv.org/abs/1908.08483
+结构与后门	2026	利用树宽后门在线性时间求解 SAT	Dreier 等	预印本	研究如何通过部分赋值找出隐藏的低树宽结构来求解 SAT。	树宽限制和把每条子句缩到两项是不同目标，需要比较模型。	https://arxiv.org/abs/2610.18540
+结构与后门	2015	异质 SAT 与 CSP 后门	Gaspers 等	模型比较	不同回答可以进入不同易解类别，因此可能少问一些问题。	我们只允许进入 2-CNF，不能直接使用更宽松目标下的最优值。	https://arxiv.org/abs/1509.05725
+计数与精细复杂性	2024	电路、后门与 SETH 的不同版本	Lampis	条件推导	梳理与图宽度、电路和后门相关的多种强指数时间假设。	使用旧条件下界前，需逐条核对新计数算法影响的是哪个版本。	https://arxiv.org/abs/2407.09683
+查询与通信	2026	决策树的信息复杂性	Agarwal · Ben-David · Blais	预印本	研究随机决策树获取的信息量，可对照询问了多少变量。	信息量、平均次数与最坏次数不能直接互换。	https://arxiv.org/abs/2609.12164
+查询与通信	2026	随机查询可以比证书更短	Ben-David · Kothari	预印本	构造布尔函数，允许小概率出错时，查询数能明显低于证书复杂度。	本项目对所有回答都要成功，必须保留无误差保证。	https://arxiv.org/abs/2609.15063
+查询与通信	2023	从查询难度到集合不相交的通信下界	Yang · Zhang	相关方法	结合信息量和提升定理，研究两方判断集合是否相交所需的通信。	必须构造满足条件的组合问题，不能直接把查询次数换成通信下界。	https://arxiv.org/abs/2309.13517
+电路与下界	2026	非交换算术电路的指数下界	Ran Raz	预印本	作者借用 OpenAI 的算术电路方法，在不同域上研究乘法顺序不可互换的电路。	一般布尔电路不受相同代数规则限制。	https://arxiv.org/abs/2612.06725
+电路与下界	2020	用稳健向日葵研究单调电路	Cavalar · Kumar · Rossman	相关方法	把集合族的结构用于限制单调电路，联系到 DNF 的稀疏化。	电路允许否定后需要别的论证。	https://arxiv.org/abs/2012.03883
+张量与算术几何	2015	几何复杂性理论入门	Landsberg	综述	用轨道、表示与代数几何研究积和式和行列式的差别。	这是代数类比，不能由类比推出布尔 P 与 NP 分离。	https://arxiv.org/abs/1509.02503
+方法的局限	2016	几何复杂性中的出现障碍	Bürgisser · Ikenmeyer · Panova	已知障碍	排除用特定表示是否出现来解决相关轨道闭包问题的一条路线。	排除范围有限，重数比较等方法仍需另查。	https://arxiv.org/abs/1604.06431
+方法的局限	2019	放大小下界与局部性障碍	Chen 等	相关方法	研究将弱电路下界放大为强分离，以及局部方法的局限。	要先满足被放大问题和电路模型的要求。	https://arxiv.org/abs/1911.08297
+量子复杂性	2026	OpenAI 奇偶性下界的独立讲解	Grier · Morris · Vasconcelos	讲解	从浅层量子电路问题出发，解释证明策略与推导。	可用于交叉阅读原稿，不能推出普通布尔电路的一般下界。	https://arxiv.org/abs/2612.13040
+随机性与去随机化	2019	从代数难度构造确定性测试	Guo 等	条件推导	从足够难的显式多项式出发构造多项式恒等测试所用的生成器。	这里的命中集检测非零多项式，与选变量命中三元组的定义不同。	https://arxiv.org/abs/1905.00091
+随机性与去随机化	2017	代数自然证明与恒等测试	Grochow 等	条件推导	将某类代数证明的局限联系到简洁命中集的存在。	依赖特定电路与生成器条件，无法无条件排除所有方法。	https://arxiv.org/abs/1701.01717
+学习与元复杂性	2026	学习、压缩与元复杂性	Goldberg · Nanashima · Oliveira	综述	梳理什么时候能够在可学习性、可压缩性和计算难度之间建立严格联系。	找到短描述后还要证明能高效求出并验证。	https://arxiv.org/abs/2610.16535
+学习与元复杂性	2016	学习、电路下界和伪随机性	Oliveira · Santhanam	基础结果	考察限制电路类的学习算法如何联系下界与伪随机性。	需要满足论文中的电路类和学习保证，实验准确率无法替代。	https://arxiv.org/abs/1611.01190

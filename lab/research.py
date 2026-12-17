@@ -34,6 +34,7 @@ def plan(
     max_retries=0,
     role_tokens=None,
     local_search=False,
+    local_close=False,
 ):
     reader = reader or provider
     integer(rounds, 1, 12)
@@ -68,6 +69,8 @@ def plan(
     recovery = research_calls.policy(provider, reader, role_tokens, max_retries)
     if type(local_search) is not bool or (local_search and kind != "sat"):
         raise ValueError("local search requires a SAT objective")
+    if type(local_close) is not bool or (local_close and kind != "sat"):
+        raise ValueError("local close requires a SAT objective")
     evidence = research_sat.policy(local_search) if kind == "sat" else None
     prefix = []
     if continue_from:
@@ -75,6 +78,7 @@ def plan(
         if (
             prior.get("purpose") != "autonomous mathematics research v2"
             or prior.get("evidence") != evidence
+            or prior.get("local_close", False) != local_close
             or prior["objective"] != objective
             or prior["checker"] != checker
             or prior["brief"] != brief
@@ -93,13 +97,14 @@ def plan(
         if not links or not s.read(links[-1]).get("failed"):
             raise ValueError("only a failed campaign can be continued")
         prefix = prior.get("prefix", []) + links[:-1]
-    ceiling = 4 * rounds + int(brief is None) - len(prefix)
+    ceiling = 4 * rounds + int(brief is None) - len(prefix) - int(local_close)
     ceiling += min(ceiling, max_retries)
     max_calls = ceiling if max_calls is None else integer(max_calls, 1, ceiling)
     return {
         "purpose": "autonomous mathematics research v2",
         "recovery": recovery,
         "evidence": evidence,
+        "local_close": local_close,
         "worst_case_nusd": max_calls * max(provider.bound, reader.bound),
         "root": str(s.root.resolve()),
         "controller": workflow.architecture(),
@@ -139,6 +144,7 @@ def _load(s, key):
         manifest["recovery"]["max_retries"],
         {role: tiers[0] for role, tiers in manifest["recovery"]["tokens"].items()},
         bool(manifest["evidence"] and manifest["evidence"]["generator"]),
+        local_close=manifest.get("local_close", False),
     )
     if digest(encode(current)) != key:
         raise PermissionError("plan, root or controller changed, inspect a new plan")
@@ -314,6 +320,14 @@ def _advance(s, manifest, records, record):
                 evidence=? WHERE id=? AND verdict='open'""",
                 (s.put(record), records[-2]["claim"]),
             )
+    # Close only after the final replayed witness or independent review.
+    # Keep the original evidence record, with no synthetic model operation.
+    if (
+        manifest["local_close"]
+        and record["next"] == "director"
+        and record["round"] == manifest["rounds"]
+    ):
+        record.update(next=None, stop="round limit", closed_locally=True)
 
 
 def _step(s, key, manifest, records, settings, cohort=None):

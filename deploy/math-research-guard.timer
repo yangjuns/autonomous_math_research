@@ -1,0 +1,9 @@
+[Unit]
+Description=Minute checks for this research shift
+[Timer]
+OnCalendar=2026-12-16 *:*:08 America/Los_Angeles
+OnCalendar=2026-12-17 00..01:*:08 America/Los_Angeles
+OnCalendar=2026-12-17 02:00..10:08 America/Los_Angeles
+AccuracySec=2s
+[Install]
+WantedBy=timers.target
